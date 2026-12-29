@@ -1,5 +1,26 @@
 # Devlog — The Postman's Satchel
 
+## v0.4.0 — M4 the rules unseal (2026-12-29)
+
+Delivery order binds on VII, rain on VIII, the dog on IX, combined
+X (delivery+rain), XI (rain+dog) and XII (all three). The first
+stop rides on top — burying placements are refused by name, free,
+naming both stops. An unwedged parcel on the wet rim slips toward
+the centre after each pack, animated and named ("the rain takes
+it"); every fourth move the dog noses the lightest packed parcel
+toward the nearer wall unless it is sandwiched fast, with a
+paw-print countdown chip owning the timer. The solver now certifies
+a placement *order* as well as a pack: subset search over simulated
+moves proves each round packs at par, rank S, with nothing
+displaced. Ablation evidence: with delivery off, the solver's pack
+buries a stop on VII, X and XII; random placement orders of the
+certified pack win only 115/300 (VIII), 181/300 (IX), 144/300 (X),
+198/300 (XI) and 114/300 (XII) under binding rules, against 300/300
+with the rules off. Two retunes so the systems bite: round IX
+widened to 8×4 with a light square ribbon parcel (the dog was
+toothless in the dense 6×5), and the XII robe box gained a pip
+after rain slips accidentally balanced the greedy bot's pack.
+
 ## v0.3.0 — M3 the full twelve (2026-12-29)
 
 Rounds VII–XII join the waybill menu, so the whole village is
