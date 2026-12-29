@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Postman's Satchel — a dawn packing puzzle</title>
+<meta name="description" content="Pack the leather satchel before the village wakes: every parcel in, the two halves balanced, nothing fragile crushed beneath the heavy post.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="hud" hidden>
+  <p class="hud-kicker">✦ the dawn sort ✦</p>
+  <div id="hud-title">Round I — First Light Lane</div>
+  <div id="hud-stats">
+    <span id="hud-moves">0 moves · par 4 · bell at 10</span>
+    <span id="hud-packed">packed 0 / 4</span>
+    <span id="hud-balance">beam level · 0 : 0</span>
+  </div>
+  <div id="hud-chips"></div>
+  <div id="hint" hidden></div>
+  <div id="hud-buttons">
+    <button id="btn-rotate" title="Turn the parcel in hand (R)">Turn parcel</button>
+    <button id="btn-restart" title="Empty the satchel and sort again (Shift+R)">Sort anew</button>
+    <button id="btn-mute" title="Mute (M)">Sound ♪</button>
+    <button id="btn-pause" title="Pause (P)">Pause</button>
+    <button id="btn-menu">Waybills</button>
+  </div>
+</header>
+
+<aside id="table" hidden>
+  <p class="table-kicker">the sorting table</p>
+  <div id="cards"></div>
+  <p id="table-foot">Click a waybill to pick its parcel up, click a
+    pocket to pack it. R or right-click turns it. Click a packed
+    parcel to lift it out. Arrows + Enter work too.</p>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="menu">
+  <div id="menu-board">
+    <p class="menu-kicker">✦ &nbsp;DAWN OVER THE VILLAGE&nbsp; ✦</p>
+    <h1>The Postman's <span>Satchel</span></h1>
+    <p class="menu-blurb">The sorting bell has rung and the lane is
+      still blue with early light. Pack every parcel into the leather
+      satchel, keep the two halves near enough balanced for the walk,
+      and never let the heavy post sit on the fragile. Clean hands,
+      few moves — that is the whole craft.</p>
+    <button id="btn-start">Take up the satchel</button>
+    <div id="menu-cards"></div>
+    <div id="menu-chips"></div>
+    <p id="menu-foot">No round sorted yet. The parcels are waiting on the table.</p>
+    <div id="menu-settings">
+      <label><input type="checkbox" id="set-shake"> Reduce shake</label>
+      <label><input type="checkbox" id="set-flash"> Reduce flashing</label>
+      <label>Volume <input type="range" id="set-volume" min="0" max="100" value="70"></label>
+    </div>
+  </div>
+</section>
+
+<section id="settled" hidden>
+  <div id="settled-card">
+    <div id="settled-seal">S</div>
+    <h2 id="settled-title">Satchel packed</h2>
+    <p id="settled-text"></p>
+    <div class="settled-buttons">
+      <button id="btn-next">Next round</button>
+      <button id="btn-again">Sort it again</button>
+      <button id="btn-settled-menu">Waybills</button>
+    </div>
+  </div>
+</section>
+
+<section id="paused" hidden>
+  <div id="paused-card">
+    <h2>The kettle's on</h2>
+    <p>The satchel waits where you left it.</p>
+    <button id="btn-resume">Back to the sort</button>
+  </div>
+</section>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>
