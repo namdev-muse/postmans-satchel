@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.2.0 — headless render check: waybill
+// The Postman's Satchel v0.3.0 — headless render check: waybill
 // menu, round play, named denial, solver-line win via real clicks,
 // pause, settings, deep links, size-sweep screenshots.
 import { launchGame, makeChecker } from './browser-harness.js';
@@ -19,13 +19,13 @@ async function shot(name) {
 try {
   await game.goto();
   let s = await state();
-  check('hook reports version 0.2.0',
-    await page.evaluate(() => window.__satchel.version) === '0.2.0');
+  check('hook reports version 0.3.0',
+    await page.evaluate(() => window.__satchel.version) === '0.3.0');
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('#menu-board h1').isVisible());
   check('twelve waybill cards', await page.locator('#menu-cards .round-card').count() === 12);
-  check('rounds I-VI open, VII-XII sealed',
-    await page.locator('#menu-cards .round-card:disabled').count() === 6);
+  check('all twelve rounds open at M3',
+    await page.locator('#menu-cards .round-card:disabled').count() === 0);
   check('three sealed system chips on menu',
     await page.locator('#menu-chips .chip').count() === 3);
   check('settings toggles present',
@@ -121,6 +121,55 @@ try {
   check('deep link round III', s.screen === 'play' && s.level === 3 && s.total === 10,
     JSON.stringify(s));
   await shot('round3-1280x720.png');
+
+  // late game: round XII, pack half the solver line for the capture
+  await game.goto('?level=12&unlock=1');
+  await page.waitForTimeout(400);
+  s = await state();
+  check('deep link round XII', s.screen === 'play' && s.level === 12 && s.total === 10,
+    JSON.stringify(s));
+  const L12 = await page.evaluate(() => window.__satchel.layout());
+  const sol12 = solve(ROUNDS[11]).placements;
+  for (let id = 0; id < 6; id++) {
+    const pl = sol12[id];
+    await page.locator('#cards .waybill').nth(id).click();
+    await page.waitForTimeout(110);
+    for (let i = 0; i < pl.rot; i++) {
+      await page.keyboard.press('r');
+      await page.waitForTimeout(70);
+    }
+    const first = cellsAt(ROUNDS[11].parcels[id], pl.rot, pl.x, pl.y)[0];
+    await page.mouse.click(
+      L12.ox + (first[0] + 0.5) * L12.cell, L12.oy + (first[1] + 0.5) * L12.cell);
+    await page.waitForTimeout(200);
+  }
+  s = await state();
+  check('round XII half packed by real clicks', s.packed === 6, JSON.stringify(s));
+  await shot('round12-mid-1280x720.png');
+
+  // fail state: pack and lift the same parcel until the bell rings
+  await game.goto('?level=12&unlock=1');
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press('1');
+    await page.waitForTimeout(90);
+    s = await state();
+    if (s.status !== 'packing') break;
+    if (s.held !== null) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(90);
+    }
+  }
+  await page.waitForTimeout(1000);
+  s = await state();
+  check('bell rings on wasted moves', s.status === 'lost', JSON.stringify(s));
+  check('fail overlay names the bell',
+    /sorting bell/.test(await page.locator('#settled-title').textContent()));
+  await shot('fail-1280x720.png');
+
+  // back to round III for the size sweep
+  await game.goto('?level=3&unlock=1');
+  await page.waitForTimeout(400);
 
   // size sweep: ultrawide + portrait must not clip the satchel
   await page.setViewportSize({ width: 2560, height: 1080 });
