@@ -1,5 +1,22 @@
 # Devlog — The Postman's Satchel
 
+## v0.5.0 — PEAK graphics + menu max-out (2026-12-29)
+
+- Materials: procedural leather grain + worn shading on the satchel,
+  kraft fibre, double string with knot and pasted labels on parcels,
+  paper fibre on every waybill surface, pocket inner shadow.
+- Village: fading stars, church spire on the far hill, roof shading,
+  window cross-frames with warm spill, cobbled lane, garden fences,
+  vignette. Menu gains a postmark stamp; rank seal slams in.
+- Legibility: compact HUD clears the balance beam on 8-column rounds;
+  beam weights ride cream tags hung from the pans, side labels sit
+  outside the pans; parcel labels shorten on narrow parcels so
+  neighbours never collide.
+- Rain tell: brass corner ticks on a wedged rim parcel, a bobbing
+  blue drip on one the rain can take.
+- Pack squash on landing; allowance eased to 2 on rounds X–XII
+  (M4 gate note) so the combined-systems rounds balance fairly.
+
 ## v0.4.1 — playtest legibility fix (2026-12-29)
 
 First live playtest of the unsealed rules: VII and IX won at par,
@@ -9,7 +26,10 @@ misreads. Fixes: a brass anchor dot marks the ghost's first cell,
 the held waybill's shape turns with the parcel, the turn key reads
 lowercase r everywhere (Shift+R sorts anew), and the bell gives
 two more moves on the combined rounds X–XII for a recovery line
-(random-bot wins unchanged: 0/300, 3/300, 0/300).
+(random-bot wins unchanged: 0/300, 3/300, 0/300). Round VIII then
+flipped to an S-rank win; X–XII still dead-ended unaided, so their
+beam allowance eases to 2 (random-bot 0/300, 9/300, 0/300) — the
+combined systems are the challenge, not a one-pip beam.
 
 ## v0.4.0 — M4 the rules unseal (2026-12-29)
 
