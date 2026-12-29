@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.4.0 — dawn village packing puzzle.
+// The Postman's Satchel v0.4.1 — dawn village packing puzzle.
 // M4 unseals delivery order (VII), rain on the rim (VIII) and
 // the village dog (IX), combined X-XII.
 // Canvas 2D, discrete clicks/taps only, no oracle: the ghost shows
@@ -7,7 +7,7 @@ import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
   deliveryConflict,
-} from './physics.js?v=0.4.0';
+} from './physics.js?v=0.4.1';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -166,8 +166,8 @@ function chipsHTML(round = null) {
       `${sys.label}${extra}</span>`;
   }).join('');
 }
-function shapeSVG(parcel) {
-  const cells = SHAPES[parcel.shape];
+function shapeSVG(parcel, rot = 0) {
+  const cells = cellsAt(parcel, rot, 0, 0);
   const w = Math.max(...cells.map((c) => c[0])) + 1;
   const h = Math.max(...cells.map((c) => c[1])) + 1;
   const u = 11;
@@ -187,7 +187,7 @@ function renderCards() {
     btn.className = 'waybill'
       + (held && held.id === p.id ? ' held' : '')
       + (run.placed[p.id] ? ' packed' : '');
-    btn.innerHTML = `${shapeSVG(p)}
+    btn.innerHTML = `${shapeSVG(p, held && held.id === p.id ? held.rot : 0)}
       <span class="wb-main">
         <span class="wb-name">${p.name}</span>
         <span class="wb-meta">
@@ -409,6 +409,7 @@ function rotateHeld() {
   const idx = rots.findIndex((r) => r.rot === held.rot);
   held.rot = rots[(idx + 1) % rots.length].rot;
   sfx.turn();
+  renderCards(); // the waybill shape turns with the parcel in hand
 }
 
 /* ---------------- input ---------------- */
@@ -965,6 +966,14 @@ function drawSatchel(L, t) {
       || (round.rules.delivery
         && !!deliveryConflict(run, held.id, held.rot, a.x, a.y));
     drawParcelCells(cells, p, L, 0.62, bad ? 'bad' : 'ok');
+    // brass anchor dot: the pocket under the cursor takes this cell
+    const [ax, ay] = cells[0];
+    ctx.fillStyle = '#b08d4f';
+    ctx.beginPath();
+    ctx.arc(L.ox + (ax + 0.5) * L.cell, L.oy + (ay + 0.5) * L.cell,
+      Math.max(5, L.cell * 0.11), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4e3a12'; ctx.lineWidth = 2; ctx.stroke();
   }
   // keyboard cursor
   if (screen === 'play') {

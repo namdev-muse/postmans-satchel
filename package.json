@@ -1,6 +1,6 @@
 {
   "name": "postmans-satchel",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "The Postman's Satchel \u2014 a dawn village postal packing puzzle. Pack every parcel, balance the two halves, never crush the fragile post \u2014 and mind the delivery order, the rain and the dog.",
   "type": "module",
   "private": true,

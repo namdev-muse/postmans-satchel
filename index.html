@@ -6,7 +6,7 @@
 <title>The Postman's Satchel — a dawn packing puzzle</title>
 <meta name="description" content="Pack the leather satchel before the village wakes: every parcel in, the two halves balanced, nothing fragile crushed beneath the heavy post.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=0.4.0">
+<link rel="stylesheet" href="style.css?v=0.4.1">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -22,7 +22,7 @@
   <div id="hud-chips"></div>
   <div id="hint" hidden></div>
   <div id="hud-buttons">
-    <button id="btn-rotate" title="Turn the parcel in hand (R)">Turn parcel</button>
+    <button id="btn-rotate" title="Turn the parcel in hand (r)">Turn parcel</button>
     <button id="btn-restart" title="Empty the satchel and sort again (Shift+R)">Sort anew</button>
     <button id="btn-mute" title="Mute (M)">Sound ♪</button>
     <button id="btn-pause" title="Pause (P)">Pause</button>
@@ -34,7 +34,7 @@
   <p class="table-kicker">the sorting table</p>
   <div id="cards"></div>
   <p id="table-foot">Click a waybill to pick its parcel up, click a
-    pocket to pack it. R or right-click turns it. Click a packed
+    pocket to pack it (the brass dot marks the anchor cell). r or right-click turns it. Click a packed
     parcel to lift it out. Arrows + Enter work too.</p>
 </aside>
 
@@ -82,6 +82,6 @@
   </div>
 </section>
 
-<script type="module" src="game.js?v=0.4.0"></script>
+<script type="module" src="game.js?v=0.4.1"></script>
 </body>
 </html>

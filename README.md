@@ -42,7 +42,7 @@ walk, and never let the heavy post sit on the fragile.
 - **Shift+R** (or Backspace) empties the satchel and sorts anew.
   **P** pauses, **M** mutes, **Esc** returns to the waybills.
 
-## Rounds (v0.4.0)
+## Rounds (v0.4.1)
 
 | Round | Name | Satchel | Parcels | Par | Bell |
 |-------|------|---------|---------|-----|------|
@@ -55,9 +55,9 @@ walk, and never let the heavy post sit on the fragile.
 | VII | Post Office Row | 6×4 | 10 | 10 | 13 |
 | VIII | Rain Over the Green | 8×4 | 10 | 10 | 14 |
 | IX | The Dog at the Gate | 8×4 | 10 | 10 | 14 |
-| X | Market Cross | 8×4 | 10 | 10 | 14 |
-| XI | Wet Paws | 6×5 | 10 | 10 | 15 |
-| XII | The Whole Village | 8×5 | 10 | 10 | 15 |
+| X | Market Cross | 8×4 | 10 | 10 | 16 |
+| XI | Wet Paws | 6×5 | 10 | 10 | 17 |
+| XII | The Whole Village | 8×5 | 10 | 10 | 17 |
 
 All twelve rounds are on the waybill menu. Rounds I–VI teach the
 pack, the beam and the crush rule with the three village rules
