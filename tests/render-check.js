@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.4.0 — headless render check: waybill
+// The Postman's Satchel v0.4.1 — headless render check: waybill
 // menu, round play, named denial, solver-line win via real clicks,
 // pause, settings, deep links, unsealed systems (delivery chip,
 // rain slip, dog countdown + nudge), size-sweep screenshots.
@@ -43,8 +43,8 @@ async function packSolverOrder(roundIdx, count) {
 try {
   await game.goto();
   let s = await state();
-  check('hook reports version 0.4.0',
-    await page.evaluate(() => window.__satchel.version) === '0.4.0');
+  check('hook reports version 0.4.1',
+    await page.evaluate(() => window.__satchel.version) === '0.4.1');
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('#menu-board h1').isVisible());
   check('twelve waybill cards', await page.locator('#menu-cards .round-card').count() === 12);
@@ -211,7 +211,7 @@ try {
   // fail state: pack and lift the same parcel until the bell rings
   await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(400);
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 22; i++) {
     await page.keyboard.press('1');
     await page.waitForTimeout(90);
     s = await state();
