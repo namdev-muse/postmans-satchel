@@ -33,15 +33,22 @@ walk, and never let the heavy post sit on the fragile.
 - **Shift+R** (or Backspace) empties the satchel and sorts anew.
   **P** pauses, **M** mutes, **Esc** returns to the waybills.
 
-## Rounds (v0.1.0)
+## Rounds (v0.2.0)
 
 | Round | Name | Satchel | Parcels | Par | Bell |
 |-------|------|---------|---------|-----|------|
 | I | First Light Lane | 4×3 | 4 | 4 | 10 |
 | II | Chapel Steps | 6×4 | 8 | 8 | 11 |
 | III | Millpond Row | 6×4 | 10 | 10 | 13 |
+| IV | Goose Green | 6×4 | 8 | 8 | 12 |
+| V | Tannery Yard | 6×4 | 10 | 10 | 13 |
+| VI | The Long Round | 8×4 | 10 | 10 | 14 |
 
-Rounds IV–XII are sealed on the menu and arrive in later milestones.
+Rounds VII–XII are sealed on the menu and arrive in later milestones.
+Round IV introduces the square parcel; stop stamps spread wider, the
+satchel rim glistens wet from round IV on, and the village dog sleeps
+by the postbox — the three sealed rules showing their faces before
+they bind.
 Every shipped round is solver-certified: a backtracking solver proves
 a balanced, crush-safe pack exists, and the solver line wins at par.
 

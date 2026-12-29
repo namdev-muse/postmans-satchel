@@ -1,14 +1,15 @@
-// The Postman's Satchel v0.1.0 — pure packing sim + solver.
+// The Postman's Satchel v0.2.0 — pure packing sim + solver.
 // No DOM, no randomness: the satchel, balance, crush rule and
 // ranks are deterministic; rounds are solver-certified.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const SHAPES = {
   letter: [[0, 0]],
   domino: [[0, 0], [1, 0]],
   straight3: [[0, 0], [1, 0], [2, 0]],
   ell3: [[0, 0], [0, 1], [1, 1]],
+  square: [[0, 0], [1, 0], [0, 1], [1, 1]],
 };
 
 // Rotate a shape 90 degrees clockwise, normalised to origin.
@@ -108,6 +109,58 @@ export const ROUNDS = [
       P('Old Tomas — a letter', 'letter', 1, 4),
       P('Bakery — barm cakes', 'domino', 2, 4),
       P('The smith — a key blank', 'letter', 2, 1),
+    ],
+  },
+  {
+    n: 4, name: 'Goose Green', cols: 6, rows: 4,
+    allowance: 1, moveLimit: 12, rules: { ...SEALED },
+    hint: 'A square tea chest joins the post, and it will not turn ' +
+      'smaller. Stop stamps run to five now — read them as you pack.',
+    parcels: [
+      P('Widow Pell — a tea chest', 'square', 3, 2),
+      P('The farrier — nails', 'ell3', 3, 4),
+      P('Bakery — flour', 'straight3', 2, 3),
+      P('Miss Wren — eggs', 'ell3', 1, 1, true),
+      P('Old Tomas — lamp oil', 'domino', 2, 5),
+      P('Mrs Hart — preserves', 'domino', 1, 3, true),
+      P('The verger — psalters', 'domino', 2, 2),
+      P('Schoolhouse — ink', 'letter', 2, 1),
+    ],
+  },
+  {
+    n: 5, name: 'Tannery Yard', cols: 6, rows: 4,
+    allowance: 1, moveLimit: 13, rules: { ...SEALED },
+    hint: 'Every pocket will be wanted today. Mind the wet sheen ' +
+      'on the rim — rain is coming to the lane, though not yet.',
+    parcels: [
+      P('The tanner — hide rolls', 'square', 3, 5),
+      P('Dr Ash — glass vials', 'ell3', 1, 2, true),
+      P('The smith — chain links', 'straight3', 3, 6),
+      P('Bakery — sugar sacks', 'straight3', 2, 3),
+      P('Widow Pell — preserves', 'domino', 1, 1, true),
+      P('The miller — axle grease', 'domino', 3, 4),
+      P('Choir — handbells', 'ell3', 2, 3),
+      P('Miss Wren — ribbon', 'letter', 1, 2),
+      P('Old Tomas — a key', 'letter', 2, 6),
+      P('The farrier — rasps', 'domino', 2, 5),
+    ],
+  },
+  {
+    n: 6, name: 'The Long Round', cols: 8, rows: 4,
+    allowance: 1, moveLimit: 14, rules: { ...SEALED },
+    hint: 'The long round: a wider satchel, stops to six, and the ' +
+      'village dog asleep by the postbox. Pack as if he might wake.',
+    parcels: [
+      P('The miller — millstone dressings', 'square', 3, 6),
+      P('Dr Ash — lamp glasses', 'square', 1, 2, true),
+      P('Bakery — wedding cake', 'ell3', 1, 1, true),
+      P('The smith — ploughshares', 'straight3', 3, 5),
+      P('Schoolhouse — wall maps', 'straight3', 2, 4),
+      P('Widow Pell — quilt batting', 'ell3', 2, 3),
+      P('The farrier — shoeing box', 'domino', 3, 6),
+      P('Mrs Hart — seed packets', 'domino', 1, 2),
+      P('Choir — organ stops', 'domino', 2, 4),
+      P('Old Tomas — twine ball', 'letter', 1, 3),
     ],
   },
 ];

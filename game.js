@@ -1,10 +1,10 @@
-// The Postman's Satchel v0.1.0 — dawn village packing puzzle.
+// The Postman's Satchel v0.2.0 — dawn village packing puzzle.
 // Canvas 2D, discrete clicks/taps only, no oracle: the ghost shows
 // where a parcel would land, never where it should.
 import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
-} from './physics.js?v=0.1.0';
+} from './physics.js?v=0.2.0';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -524,7 +524,7 @@ function drawBackdrop(t) {
   // post office sign cottage, centre-right
   cottage(W * 0.40, 104, 78, '#96826a', '#6e4638');
   // postbox
-  const pbX = W * 0.255, pbY = baseY;
+  const pbX = Math.max(56, W * 0.07), pbY = baseY;
   ctx.fillStyle = '#963a2c';
   rr(pbX - 17, pbY - 78, 34, 78, 15); ctx.fill();
   ctx.fillStyle = '#7c2d20';
@@ -535,6 +535,42 @@ function drawBackdrop(t) {
   ctx.font = 'bold 9px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('POST', pbX, pbY - 38);
+
+  // the village dog, asleep by the postbox (a sealed rule, for now)
+  const dogX = pbX + 40, dogY = baseY;
+  const breathe = Math.sin(t * 1.4) * 1.6;
+  ctx.fillStyle = 'rgba(20,16,12,0.30)';
+  ctx.beginPath(); ctx.ellipse(dogX, dogY + 3, 46, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6e4f33';
+  ctx.beginPath(); ctx.ellipse(dogX, dogY - 13 + breathe * 0.3, 35, 17 + breathe * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7d5a3a';
+  ctx.beginPath(); ctx.ellipse(dogX - 6, dogY - 19 + breathe * 0.3, 30, 13, -0.12, 0, Math.PI * 2); ctx.fill();
+  // head resting on paws, ear flopped
+  ctx.fillStyle = '#8a6540';
+  ctx.beginPath(); ctx.ellipse(dogX + 34, dogY - 11, 17, 12, 0.15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#5d3f26';
+  ctx.beginPath(); ctx.ellipse(dogX + 27, dogY - 17, 7, 12, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(dogX + 40, dogY - 13, 4.5, 0.25, Math.PI - 0.4); ctx.stroke();
+  ctx.fillStyle = '#2b2118';
+  ctx.beginPath(); ctx.ellipse(dogX + 50, dogY - 8, 4, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  // front paws stretched out, tail curled round
+  ctx.fillStyle = '#7d5a3a';
+  rr(dogX + 22, dogY - 6, 30, 7, 3.5); ctx.fill();
+  ctx.strokeStyle = '#6e4f33'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(dogX - 34, dogY - 10, 15, Math.PI * 0.55, Math.PI * 1.5); ctx.stroke();
+  ctx.fillStyle = '#e8dcc2';
+  ctx.beginPath(); ctx.arc(dogX - 46, dogY - 22, 5.5, 0, Math.PI * 2); ctx.fill();
+  // rising sleep marks
+  ctx.fillStyle = 'rgba(253,243,218,0.85)';
+  ctx.textAlign = 'center';
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.22 + i / 3) % 1;
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
+    ctx.font = `italic bold ${11 + ph * 9}px Georgia, serif`;
+    ctx.fillText('z', dogX + 44 + ph * 14, dogY - 30 - ph * 34);
+  }
+  ctx.globalAlpha = 1;
   // lamppost, still lit
   const lpX = W * 0.685;
   ctx.strokeStyle = '#232838'; ctx.lineWidth = 5;
@@ -613,7 +649,7 @@ function drawBeam(L) {
     ctx.fillText(String(weight), e.x, e.y + 46);
     ctx.font = 'italic bold 12px Georgia, serif';
     ctx.fillStyle = 'rgba(253,243,218,0.92)';
-    ctx.fillText(i === 0 ? 'left' : 'right', e.x, e.y - 10);
+    ctx.fillText(i === 0 ? 'left' : 'right', e.x, e.y + 68);
   });
 }
 
@@ -759,7 +795,29 @@ function drawSatchel(L, t) {
       ctx.setLineDash([5, 4]);
       rr(px + 6, py + 6, L.cell - 12, L.cell - 12, 6); ctx.stroke();
       ctx.setLineDash([]);
+      if (y === 0 && round.n >= 4) {
+        // wet sheen on the rim: rain is coming, though the rule is sealed
+        const sheen = ctx.createLinearGradient(px, py, px, py + L.cell * 0.62);
+        sheen.addColorStop(0, 'rgba(176,205,232,0.42)');
+        sheen.addColorStop(1, 'rgba(176,205,232,0)');
+        ctx.fillStyle = sheen;
+        rr(px + 2, py + 2, L.cell - 4, L.cell * 0.62, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(214,233,248,0.85)';
+        for (let d = 0; d < 3; d++) {
+          const dx = px + L.cell * (0.24 + d * 0.26)
+            + Math.sin(t * 1.7 + x * 2.1 + d * 1.3) * 1.6;
+          ctx.beginPath();
+          ctx.ellipse(dx, py + 9 + (d % 2) * 5, 2.6, 3.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
+  }
+  if (round.n >= 4) {
+    ctx.font = 'italic bold 12.5px Georgia, serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(196,220,242,0.95)';
+    ctx.fillText('~ the wet rim ~', L.ox + L.gw, L.oy - 9);
   }
   // centre divider: the two halves of the beam
   ctx.strokeStyle = 'rgba(243,217,139,0.9)'; ctx.lineWidth = 3;
