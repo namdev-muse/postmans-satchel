@@ -1,8 +1,10 @@
-// The Postman's Satchel v0.3.0 — pure packing sim + solver.
+// The Postman's Satchel v0.4.0 — pure packing sim + solver.
 // No DOM, no randomness: the satchel, balance, crush rule and
-// ranks are deterministic; rounds are solver-certified.
+// ranks are deterministic; rounds are solver-certified. M4
+// unseals the depth systems: delivery order (VII), rain on the
+// rim (VIII), the village dog (IX), combined X-XII.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const SHAPES = {
   letter: [[0, 0]],
@@ -42,20 +44,23 @@ export function cellsAt(parcel, rot, x, y) {
 const P = (name, shape, weight, stop, fragile = false) =>
   ({ name, shape, weight, stop, fragile });
 
-// Depth systems: seeded + sealed at M1 (rules all false), taught
-// one at a time in M4 (rounds VII/VIII/IX), combined X-XII.
+// Depth systems: seeded + sealed at M1, unsealed at M4 — taught
+// one at a time (VII delivery, VIII rain, IX dog), combined
+// X (delivery+rain), XI (rain+dog), XII (all three).
 // Exact binding rules (see GOAL.md):
 //  delivery — an earlier-stop parcel with a later-stop parcel
 //    directly above any of its cells is buried: placement that
-//    buries, or is buried by, a stop-order violation is denied.
+//    buries, or is buried by, a stop-order violation is denied
+//    by name, free. The first stop rides on top.
 //  rain — after each placement, a parcel touching the wet rim
 //    (top row) that is not wedged (no wall or parcel directly
 //    beside any of its cells) slips one cell toward the satchel
-//    centre if that destination is free and crush-safe.
+//    centre if that destination is free, crush-safe and (where
+//    delivery also binds) stop-safe. The slip is named.
 //  dog — every 4th move, the village dog nudges the lightest
 //    placed parcel (ties: most recently placed) one cell toward
-//    the nearer side wall if free and crush-safe; wedged or
-//    blocked parcels stay put.
+//    the nearer side wall if free and crush/stop-safe; wedged or
+//    blocked parcels stay put, and the dog is named either way.
 export const SYSTEMS = [
   { key: 'delivery', label: 'Delivery order', glyph: 'stop' },
   { key: 'rain', label: 'Rain on the rim', glyph: 'rain' },
@@ -63,6 +68,7 @@ export const SYSTEMS = [
 ];
 
 const SEALED = { delivery: false, rain: false, dog: false };
+const RULES = (delivery, rain, dog) => ({ delivery, rain, dog });
 
 export const ROUNDS = [
   {
@@ -165,9 +171,9 @@ export const ROUNDS = [
   },
   {
     n: 7, name: 'Post Office Row', cols: 6, rows: 4,
-    allowance: 1, moveLimit: 13, rules: { ...SEALED },
-    hint: 'Stops run to six and nearly every pocket will be wanted. ' +
-      'Read the stamps as you pack — the first stop matters soon.',
+    allowance: 1, moveLimit: 13, rules: RULES(true, false, false),
+    hint: 'Delivery order binds now: the first stop rides on top. ' +
+      'Never pack a later stop directly over an earlier one.',
     parcels: [
       P('Miss Wren — glass beads', 'domino', 1, 2, true),
       P('Bakery — bun tins', 'domino', 2, 3),
@@ -183,9 +189,9 @@ export const ROUNDS = [
   },
   {
     n: 8, name: 'Rain Over the Green', cols: 8, rows: 4,
-    allowance: 1, moveLimit: 14, rules: { ...SEALED },
-    hint: 'A wide satchel, wet rim from end to end. Wedge the top ' +
-      'row snug against its neighbours — rain is on its way.',
+    allowance: 1, moveLimit: 14, rules: RULES(false, true, false),
+    hint: 'Rain on the rim: an unwedged parcel on the top row slips ' +
+      'toward the centre. Wedge rim parcels against wall or neighbour.',
     parcels: [
       P('Dr Ash — lamp chimneys', 'straight3', 1, 3, true),
       P('Miss Wren — lace collars', 'ell3', 1, 4),
@@ -200,10 +206,10 @@ export const ROUNDS = [
     ],
   },
   {
-    n: 9, name: 'The Dog at the Gate', cols: 6, rows: 5,
-    allowance: 1, moveLimit: 14, rules: { ...SEALED },
-    hint: 'A deeper satchel, and the dog awake at the gate, eyeing ' +
-      'the light parcels. Pack as if he might nudge one.',
+    n: 9, name: 'The Dog at the Gate', cols: 8, rows: 4,
+    allowance: 1, moveLimit: 14, rules: RULES(false, false, true),
+    hint: 'The dog is awake: every fourth move he noses the lightest ' +
+      'packed parcel toward the wall — unless it is wedged fast.',
     parcels: [
       P('Old Tomas — lamp oil', 'domino', 2, 3),
       P('Dr Ash — a phial rack', 'straight3', 1, 1, true),
@@ -214,14 +220,14 @@ export const ROUNDS = [
       P('The miller — a barley sack', 'straight3', 3, 4),
       P('The tanner — sole leather', 'ell3', 3, 5),
       P('Choir — a handbell case', 'domino', 2, 4),
-      P('Mrs Hart — ribbon lengths', 'ell3', 1, 6),
+      P('Mrs Hart — ribbon lengths', 'square', 1, 6),
     ],
   },
   {
     n: 10, name: 'Market Cross', cols: 8, rows: 4,
-    allowance: 1, moveLimit: 14, rules: { ...SEALED },
-    hint: 'Market day, and nearly every pocket wanted. Stops and ' +
-      'the wet rim both show their faces — pack it level.',
+    allowance: 1, moveLimit: 14, rules: RULES(true, true, false),
+    hint: 'Market day: first stop on top, and rain on the rim. ' +
+      'Early stops want the top row — wedge them there.',
     parcels: [
       P('The smith — gate ironwork', 'ell3', 3, 2),
       P('Miss Wren — gloves', 'ell3', 1, 1),
@@ -237,9 +243,9 @@ export const ROUNDS = [
   },
   {
     n: 11, name: 'Wet Paws', cols: 6, rows: 5,
-    allowance: 1, moveLimit: 15, rules: { ...SEALED },
-    hint: 'Rain on the rim and pawprints in the lane. Wedge the ' +
-      'light things where they cannot wander.',
+    allowance: 1, moveLimit: 15, rules: RULES(false, true, true),
+    hint: 'Rain slips the rim toward the centre; the dog noses the ' +
+      'lightest toward the wall. Wedge the light things fast.',
     parcels: [
       P('Mrs Hart — seed trays', 'ell3', 2, 1),
       P('Dr Ash — vaccine vials', 'ell3', 1, 1, true),
@@ -255,9 +261,9 @@ export const ROUNDS = [
   },
   {
     n: 12, name: 'The Whole Village', cols: 8, rows: 5,
-    allowance: 1, moveLimit: 15, rules: { ...SEALED },
-    hint: 'The whole village in one satchel: every stop, the wet ' +
-      'rim, the dog at the gate. Pack it level, postman.',
+    allowance: 1, moveLimit: 15, rules: RULES(true, true, true),
+    hint: 'The whole village in one satchel: first stop on top, rain ' +
+      'on the rim, the dog at the gate. Pack it level, postman.',
     parcels: [
       P('The verger — candle boxes', 'ell3', 2, 2),
       P('Dr Ash — glass tubing', 'straight3', 1, 2, true),
@@ -267,7 +273,7 @@ export const ROUNDS = [
       P('Bakery — a fruit cake', 'square', 2, 2),
       P('The farrier — iron shoes', 'ell3', 3, 1),
       P('Mrs Hart — preserving jars', 'square', 1, 2, true),
-      P('Choir — a robe box', 'square', 1, 5),
+      P('Choir — a robe box', 'square', 2, 5),
       P('Widow Pell — winter blankets', 'square', 3, 2),
     ],
   },
@@ -319,8 +325,8 @@ export function crushConflict(run, id, rot, x, y) {
   return null;
 }
 
-// Seeded depth check (sealed at M1): earlier stop buried under a
-// later stop. Returns the buried parcel id or -1.
+// Earlier stop buried under a later stop. Returns the buried
+// parcel id or -1. (Seeded at M1, binding from round VII.)
 export function buriedStop(run) {
   const grid = occupancy(run);
   for (let id = 0; id < run.placed.length; id++) {
@@ -336,22 +342,137 @@ export function buriedStop(run) {
   return -1;
 }
 
-// Seeded depth check (sealed at M1): parcels on the wet rim that
-// are not wedged sideways by wall or neighbour.
-export function rainSlipCandidates(run) {
+// Would placing parcel id at rot/x/y bury an earlier stop, or be
+// buried by a later one? Returns {other, kind} or null.
+export function deliveryConflict(run, id, rot, x, y) {
+  const parcel = run.round.parcels[id];
+  const grid = occupancy(run, id);
+  for (const [cx, cy] of cellsAt(parcel, rot, x, y)) {
+    const below = grid.get(cx + ',' + (cy + 1));
+    if (below !== undefined && run.round.parcels[below].stop < parcel.stop) {
+      return { other: below, kind: 'buries' };
+    }
+    const above = grid.get(cx + ',' + (cy - 1));
+    if (above !== undefined && run.round.parcels[above].stop > parcel.stop) {
+      return { other: above, kind: 'buried-by' };
+    }
+  }
+  return null;
+}
+
+// Wedged sideways: a wall or another parcel directly beside any
+// of the parcel's cells. Wedged parcels neither slip in the rain
+// nor shift for the dog.
+export function isWedged(run, id) {
+  const pl = run.placed[id];
+  if (!pl) return false;
   const grid = occupancy(run);
+  const cells = cellsAt(run.round.parcels[id], pl.rot, pl.x, pl.y);
+  return cells.some(([x, y]) =>
+    x === 0 || x === run.round.cols - 1
+    || (grid.has((x - 1) + ',' + y) && grid.get((x - 1) + ',' + y) !== id)
+    || (grid.has((x + 1) + ',' + y) && grid.get((x + 1) + ',' + y) !== id));
+}
+
+// Sandwiched: wall or neighbour on BOTH sides (some cell each).
+// The dog only respects a parcel packed in on both flanks; a
+// single neighbour is something to nose it away from. (Rain
+// wedging is the looser any-side rule above.)
+export function isSandwiched(run, id) {
+  const pl = run.placed[id];
+  if (!pl) return false;
+  const grid = occupancy(run);
+  const cells = cellsAt(run.round.parcels[id], pl.rot, pl.x, pl.y);
+  const left = cells.some(([x, y]) => x === 0
+    || (grid.has((x - 1) + ',' + y) && grid.get((x - 1) + ',' + y) !== id));
+  const right = cells.some(([x, y]) => x === run.round.cols - 1
+    || (grid.has((x + 1) + ',' + y) && grid.get((x + 1) + ',' + y) !== id));
+  return left && right;
+}
+
+// Parcels on the wet rim that are not wedged sideways.
+export function rainSlipCandidates(run) {
   const out = [];
   run.placed.forEach((pl, id) => {
     if (!pl) return;
     const cells = cellsAt(run.round.parcels[id], pl.rot, pl.x, pl.y);
     if (!cells.some(([, y]) => y === 0)) return;
-    const wedged = cells.some(([x, y]) =>
-      x === 0 || x === run.round.cols - 1
-      || (grid.has((x - 1) + ',' + y) && grid.get((x - 1) + ',' + y) !== id)
-      || (grid.has((x + 1) + ',' + y) && grid.get((x + 1) + ',' + y) !== id));
-    if (!wedged) out.push(id);
+    if (!isWedged(run, id)) out.push(id);
   });
   return out;
+}
+
+// Can a packed parcel shift one cell sideways (dx = -1 | 1)?
+// Destination must be in bounds, free, crush-safe and — where
+// delivery binds — stop-safe, so a slip/nudge can never create
+// a buried stop the player was forbidden to pack.
+function canShift(run, id, dx) {
+  const pl = run.placed[id];
+  const nx = pl.x + dx;
+  const cells = cellsAt(run.round.parcels[id], pl.rot, nx, pl.y);
+  if (cells.some(([x, y]) => x < 0 || y < 0
+    || x >= run.round.cols || y >= run.round.rows)) return false;
+  const grid = occupancy(run, id);
+  if (cells.some(([x, y]) => grid.has(x + ',' + y))) return false;
+  if (crushConflict(run, id, pl.rot, nx, pl.y)) return false;
+  if (run.round.rules.delivery
+    && deliveryConflict(run, id, pl.rot, nx, pl.y)) return false;
+  return true;
+}
+
+// Rain on the rim: after a placement, every unwedged parcel
+// touching the top row slips one cell toward the centre (a
+// parcel already centred straddles the divider and stays).
+// Returns the slip events, in the order they happened.
+function rainSlips(run) {
+  const events = [];
+  for (const id of rainSlipCandidates(run)) {
+    if (!run.placed[id] || isWedged(run, id)) continue;
+    const pl = run.placed[id];
+    const cells = cellsAt(run.round.parcels[id], pl.rot, pl.x, pl.y);
+    const avgX = cells.reduce((s, [x]) => s + x, 0) / cells.length;
+    const centre = (run.round.cols - 1) / 2;
+    if (avgX === centre) continue;
+    const dx = avgX < centre ? 1 : -1;
+    if (!canShift(run, id, dx)) continue;
+    const from = { x: pl.x, y: pl.y };
+    run.placed[id] = { rot: pl.rot, x: pl.x + dx, y: pl.y };
+    events.push({ kind: 'rain', id, moved: true, dx, from, to: { ...run.placed[id] } });
+  }
+  return events;
+}
+
+// The village dog: every 4th move he noses the lightest packed
+// parcel (ties: most recently packed) one cell toward the nearer
+// side wall. Wedged or blocked parcels stay put. Returns the
+// event, or null when nothing is packed for him to nose.
+function dogNudge(run) {
+  const packed = run.placedOrder.filter((id) => run.placed[id]);
+  if (!packed.length) return null;
+  let target = packed[0];
+  for (const id of packed) {
+    // <= so ties go to the most recently packed
+    if (run.round.parcels[id].weight <= run.round.parcels[target].weight) {
+      target = id;
+    }
+  }
+  const pl = run.placed[target];
+  const from = { x: pl.x, y: pl.y };
+  if (isSandwiched(run, target)) {
+    return { kind: 'dog', id: target, moved: false, reason: 'wedged', from };
+  }
+  const cells = cellsAt(run.round.parcels[target], pl.rot, pl.x, pl.y);
+  const distLeft = Math.min(...cells.map(([x]) => x));
+  const distRight = run.round.cols - 1 - Math.max(...cells.map(([x]) => x));
+  const dx = distLeft <= distRight ? -1 : 1;
+  if (!canShift(run, target, dx)) {
+    return { kind: 'dog', id: target, moved: false, reason: 'blocked', from };
+  }
+  run.placed[target] = { rot: pl.rot, x: pl.x + dx, y: pl.y };
+  return {
+    kind: 'dog', id: target, moved: true, dx, from,
+    to: { ...run.placed[target] },
+  };
 }
 
 // Per-cell weight: each pocket a parcel fills carries its weight
@@ -388,7 +509,10 @@ function settle(run) {
 }
 
 // Actions: {type:'place', id, rot, x, y} | {type:'lift', id}.
-// Denials are named and free (no move spent).
+// Denials are named and free (no move spent). A successful move
+// may carry depth-system events (rain slips after a placement,
+// the dog's nudge every 4th move); they resolve before the
+// round settles, so a slip can break — or make — the beam.
 export function applyAction(run, action) {
   if (run.status !== 'packing') {
     return { ok: false, denial: 'The round is settled — walk it anew.' };
@@ -403,8 +527,13 @@ export function applyAction(run, action) {
     run.placed[action.id] = null;
     run.placedOrder = run.placedOrder.filter((i) => i !== action.id);
     run.moves++;
+    const events = [];
+    if (round.rules.dog && run.moves % 4 === 0) {
+      const ev = dogNudge(run);
+      if (ev) events.push(ev);
+    }
     settle(run);
-    return { ok: true, event: 'lift', id: action.id };
+    return { ok: true, event: 'lift', id: action.id, events };
   }
   if (action.type === 'place') {
     const p = round.parcels[action.id];
@@ -436,22 +565,46 @@ export function applyAction(run, action) {
           : `Not under that weight — ${other} would crush it.`,
       };
     }
+    if (round.rules.delivery) {
+      const buried = deliveryConflict(run, action.id, action.rot, action.x, action.y);
+      if (buried) {
+        const other = round.parcels[buried.other];
+        return {
+          ok: false,
+          denial: buried.kind === 'buries'
+            ? `Stop ${p.stop} over stop ${other.stop}? That buries ` +
+              `${other.name} — the first stop rides on top.`
+            : `${other.name} (stop ${other.stop}) rides over that pocket — ` +
+              `stop ${p.stop} must not be buried beneath it.`,
+        };
+      }
+    }
     run.placed[action.id] = { rot: action.rot, x: action.x, y: action.y };
     run.placedOrder.push(action.id);
     run.moves++;
+    const events = [];
+    if (round.rules.rain) events.push(...rainSlips(run));
+    if (round.rules.dog && run.moves % 4 === 0) {
+      const ev = dogNudge(run);
+      if (ev) events.push(ev);
+    }
     settle(run);
-    return { ok: true, event: 'place', id: action.id };
+    return { ok: true, event: 'place', id: action.id, events };
   }
   return { ok: false, denial: 'The postman does not know that move.' };
 }
 
-// Backtracking solver: proves a round solvable with balance and
-// crush satisfied. Returns placements indexed by parcel id, or
-// null. Largest parcels first; the beam is pruned by bounds (each
-// unplaced parcel's possible left-minus-right contribution is
-// precomputed, so a branch dies as soon as no completion can land
-// inside the allowance), crush checked on every placement.
-export function solve(round, nodeLimit = Infinity) {
+// Backtracking solver: proves a round solvable with balance,
+// crush and (where it binds) delivery order satisfied — and,
+// where rain/the dog bind, that a placement ORDER exists which
+// packs it at par without a slip or nudge displacing anything
+// (wedge the rim, mind the fourth move). Returns
+// {placements, order, balance} or null. Largest parcels first;
+// the beam is pruned by bounds (each unplaced parcel's possible
+// left-minus-right contribution is precomputed, so a branch dies
+// as soon as no completion can land inside the allowance).
+// `rules` overrides the round's own rules (ablation evidence).
+function enumeratePackings(round, delivery, cap, nodeLimit = Infinity) {
   const order = round.parcels.map((p) => p.id).sort((a, b) =>
     SHAPES[round.parcels[b].shape].length
     - SHAPES[round.parcels[a].shape].length
@@ -485,48 +638,115 @@ export function solve(round, nodeLimit = Infinity) {
   }
   const owner = new Array(round.cols * round.rows).fill(-1);
   const chosen = round.parcels.map(() => null);
-  function crushFree(id, opt) {
+  const sols = [];
+  function legal(id, opt) {
     const p = round.parcels[id];
     for (const [cx, cy] of opt.cells) {
-      if (p.weight >= 3 && cy + 1 < round.rows) {
+      if (cy + 1 < round.rows) {
         const below = owner[(cy + 1) * round.cols + cx];
-        if (below >= 0 && round.parcels[below].fragile) return false;
+        if (below >= 0) {
+          if (p.weight >= 3 && round.parcels[below].fragile) return false;
+          if (delivery && round.parcels[below].stop < p.stop) return false;
+        }
       }
-      if (p.fragile && cy > 0) {
+      if (cy > 0) {
         const above = owner[(cy - 1) * round.cols + cx];
-        if (above >= 0 && round.parcels[above].weight >= 3) return false;
+        if (above >= 0) {
+          if (p.fragile && round.parcels[above].weight >= 3) return false;
+          if (delivery && round.parcels[above].stop > p.stop) return false;
+        }
       }
     }
     return true;
   }
   let nodes = 0;
   function rec(k, diff) {
-    if (++nodes > nodeLimit) return false;
+    if (sols.length >= cap || ++nodes > nodeLimit) return;
     if (diff + sufMax[k] < -round.allowance
-      || diff + sufMin[k] > round.allowance) return false;
-    if (k === order.length) return Math.abs(diff) <= round.allowance;
+      || diff + sufMin[k] > round.allowance) return;
+    if (k === order.length) {
+      if (Math.abs(diff) <= round.allowance) {
+        sols.push(chosen.map((o) => ({ rot: o.rot, x: o.x, y: o.y })));
+      }
+      return;
+    }
     const id = order[k];
     // Try pockets that keep the beam nearest level first.
     const opts = [...options[id]]
       .sort((a, b) => Math.abs(diff + a.delta) - Math.abs(diff + b.delta));
     for (const opt of opts) {
       if (opt.cells.some(([cx, cy]) => owner[cy * round.cols + cx] >= 0)) continue;
-      if (!crushFree(id, opt)) continue;
+      if (!legal(id, opt)) continue;
       opt.cells.forEach(([cx, cy]) => { owner[cy * round.cols + cx] = id; });
       chosen[id] = opt;
-      if (rec(k + 1, diff + opt.delta)) return true;
+      rec(k + 1, diff + opt.delta);
       chosen[id] = null;
       opt.cells.forEach(([cx, cy]) => { owner[cy * round.cols + cx] = -1; });
+      if (sols.length >= cap) return;
     }
-    return false;
   }
-  if (!rec(0, 0)) return null;
-  const run = newRun(round);
-  chosen.forEach((opt, id) => {
-    run.placed[id] = { rot: opt.rot, x: opt.x, y: opt.y };
-  });
-  return {
-    placements: run.placed.map((pl) => ({ ...pl })),
-    balance: balance(run),
-  };
+  rec(0, 0);
+  return sols;
+}
+
+// Count balanced, crush-safe packings (delivery per `rules`),
+// stopping at `cap`. Ablation evidence: rule on vs rule off.
+export function countSolutions(round, rules, cap = 2000) {
+  return enumeratePackings(round, rules.delivery, cap).length;
+}
+
+// Find a placement order for a target packing that survives the
+// binding rain/dog rules with nothing displaced. State is just
+// the subset placed (all at their target pockets), so the search
+// is over subsets, memoised on failure.
+function findOrder(round, placements) {
+  const n = round.parcels.length;
+  const failed = new Set();
+  const touchesRim = placements.map((pl, id) =>
+    cellsAt(round.parcels[id], pl.rot, pl.x, pl.y).some(([, y]) => y === 0));
+  function rec(mask, run) {
+    if (mask === (1 << n) - 1) return [];
+    if (failed.has(mask)) return null;
+    // Non-rim and heavy parcels first: they wedge the rim and
+    // keep the dog's lightest target sturdy.
+    const candidates = round.parcels.map((p) => p.id)
+      .filter((id) => !(mask & (1 << id)))
+      .sort((a, b) => (touchesRim[a] - touchesRim[b])
+        || round.parcels[b].weight - round.parcels[a].weight);
+    for (const id of candidates) {
+      const next = {
+        round, moves: run.moves, status: 'packing', rank: null,
+        placed: run.placed.map((pl) => (pl ? { ...pl } : null)),
+        placedOrder: [...run.placedOrder],
+      };
+      const pl = placements[id];
+      const r = applyAction(next, { type: 'place', id, rot: pl.rot, x: pl.x, y: pl.y });
+      if (!r.ok) continue;
+      if (r.events.some((e) => e.moved)) continue; // displaced: not this line
+      const rest = rec(mask | (1 << id), next);
+      if (rest) return [id, ...rest];
+    }
+    failed.add(mask);
+    return null;
+  }
+  return rec(0, newRun(round));
+}
+
+export function solve(round, nodeLimit = Infinity, rules = null) {
+  const eff = rules || round.rules;
+  const effRound = eff === round.rules ? round : { ...round, rules: eff };
+  const packings = enumeratePackings(effRound, eff.delivery, 160, nodeLimit);
+  for (const placements of packings) {
+    let order;
+    if (eff.rain || eff.dog) {
+      order = findOrder(effRound, placements);
+      if (!order) continue;
+    } else {
+      order = round.parcels.map((p) => p.id);
+    }
+    const run = newRun(effRound);
+    placements.forEach((pl, id) => { run.placed[id] = { ...pl }; });
+    return { placements, order, balance: balance(run) };
+  }
+  return null;
 }

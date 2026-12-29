@@ -1,10 +1,13 @@
-// The Postman's Satchel v0.3.0 — dawn village packing puzzle.
+// The Postman's Satchel v0.4.0 — dawn village packing puzzle.
+// M4 unseals delivery order (VII), rain on the rim (VIII) and
+// the village dog (IX), combined X-XII.
 // Canvas 2D, discrete clicks/taps only, no oracle: the ghost shows
 // where a parcel would land, never where it should.
 import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
-} from './physics.js?v=0.3.0';
+  deliveryConflict,
+} from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -31,6 +34,8 @@ let held = null; // {id, rot}
 let mouse = { x: -999, y: -999, inside: false };
 let cursor = { x: 0, y: 0 };
 let particles = [];
+let slides = new Map(); // id -> {dx, dy, start} parcel slide animation
+let lastEvents = [];
 let trauma = 0;
 let toastTimer = 0;
 let settleTimer = 0;
@@ -81,6 +86,9 @@ const sfx = {
     setTimeout(() => tone(523, 0.3, 'triangle', 0.14), 140);
     setTimeout(() => tone(784, 0.42, 'triangle', 0.14), 300); },
   lose: () => { tone(330, 0.5, 'triangle', 0.14, -140); },
+  rain: () => noiseBurst(0.22, 3200, 0.07),
+  dog: () => { tone(210, 0.09, 'square', 0.05, -70);
+    setTimeout(() => tone(190, 0.08, 'square', 0.04, -60), 110); },
 };
 
 /* ---------------- layout ---------------- */
@@ -115,9 +123,48 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
-function chipsHTML() {
-  return SYSTEMS.map((s) =>
-    `<span class="chip"><span class="chip-glyph">?</span>${s.label} — sealed</span>`).join('');
+const PAW = '<svg width="13" height="12" viewBox="0 0 13 12" aria-hidden="true">' +
+  '<ellipse cx="6.5" cy="8.6" rx="3.4" ry="2.7" fill="currentColor"/>' +
+  '<circle cx="1.8" cy="5.4" r="1.5" fill="currentColor"/>' +
+  '<circle cx="4.4" cy="3.1" r="1.6" fill="currentColor"/>' +
+  '<circle cx="8.6" cy="3.1" r="1.6" fill="currentColor"/>' +
+  '<circle cx="11.2" cy="5.4" r="1.5" fill="currentColor"/></svg>';
+const RAIN_GLYPH = '<svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">' +
+  '<path d="M3 1 l-1.4 4 M7 1 L5.6 5 M11 1 L9.6 5 M5 8 L3.6 12 M9 8 L7.6 12" ' +
+  'stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const STOP_GLYPH = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">' +
+  '<circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+  '<text x="7" y="10.4" text-anchor="middle" font-size="8" font-weight="bold" ' +
+  'fill="currentColor" font-family="Georgia, serif">1</text></svg>';
+const GLYPHS = { delivery: STOP_GLYPH, rain: RAIN_GLYPH, dog: PAW };
+const SYSTEM_FROM = { delivery: 'VII', rain: 'VIII', dog: 'IX' };
+
+// In a round: which systems bind here, and the dog's paw-print
+// countdown to his next nudge. On the menu (round = null): when
+// each system unseals.
+function chipsHTML(round = null) {
+  return SYSTEMS.map((sys) => {
+    if (!round) {
+      return `<span class="chip"><span class="chip-glyph">${GLYPHS[sys.key]}</span>` +
+        `${sys.label} — from round ${SYSTEM_FROM[sys.key]}</span>`;
+    }
+    if (!round.rules[sys.key]) {
+      return `<span class="chip"><span class="chip-glyph">?</span>${sys.label} — sealed</span>`;
+    }
+    let extra = '';
+    if (sys.key === 'dog') {
+      const until = 4 - (run.moves % 4);
+      extra = ` <span class="paws" title="moves until the dog noses a parcel">` +
+        PAW.repeat(until) + '</span>' +
+        ` <span class="chip-note">noses in ${until}</span>`;
+    } else if (sys.key === 'delivery') {
+      extra = ' <span class="chip-note">first stop on top</span>';
+    } else if (sys.key === 'rain') {
+      extra = ' <span class="chip-note">wedge the rim</span>';
+    }
+    return `<span class="chip live"><span class="chip-glyph">${GLYPHS[sys.key]}</span>` +
+      `${sys.label}${extra}</span>`;
+  }).join('');
 }
 function shapeSVG(parcel) {
   const cells = SHAPES[parcel.shape];
@@ -144,7 +191,7 @@ function renderCards() {
       <span class="wb-main">
         <span class="wb-name">${p.name}</span>
         <span class="wb-meta">
-          <span class="stop-stamp" title="delivery stop">${p.stop}</span>
+          <span class="stop-stamp${p.stop === 1 && run.round.rules.delivery ? ' first' : ''}" title="delivery stop">${p.stop}</span>
           <span class="pips">${'<span class="pip"></span>'.repeat(p.weight)}</span>
           ${p.fragile ? glassSVG + '<span>fragile</span>' : ''}
           ${p.weight >= 3 ? '<span>heavy</span>' : ''}
@@ -167,7 +214,7 @@ function renderHUD() {
   $('hud-balance').textContent = b.diff === 0
     ? `beam level · ${b.left} : ${b.right}`
     : `beam ${b.left} : ${b.right} · ${b.left > b.right ? 'left' : 'right'} heavy by ${b.diff} (allowance ${round.allowance})`;
-  $('hud-chips').innerHTML = chipsHTML();
+  $('hud-chips').innerHTML = chipsHTML(round);
   const hint = $('hint');
   hint.hidden = false;
   hint.textContent = round.hint;
@@ -180,6 +227,8 @@ function startRound(n) {
   if (!round) return;
   run = newRun(round);
   held = null;
+  slides = new Map();
+  lastEvents = [];
   cursor = { x: 0, y: 0 };
   particles = [];
   screen = 'play';
@@ -227,6 +276,30 @@ function renderMenu() {
   $('set-volume').value = settings.volume;
 }
 
+// Name every depth-system event and slide the parcel it moved.
+function announceEvents(events) {
+  lastEvents = events || [];
+  const notes = [];
+  for (const ev of lastEvents) {
+    const name = run.round.parcels[ev.id].name;
+    if (ev.kind === 'rain' && ev.moved) {
+      notes.push(`The rain takes it — ${name} slips toward the centre. Wedge the rim!`);
+      sfx.rain();
+    } else if (ev.kind === 'dog') {
+      sfx.dog();
+      notes.push(ev.moved
+        ? `The dog noses ${name} one pocket toward the wall.`
+        : ev.reason === 'wedged'
+          ? `The dog sniffs ${name}, but it is sandwiched fast.`
+          : `The dog noses at ${name}, but it cannot shift.`);
+    }
+    if (ev.moved) {
+      slides.set(ev.id, { dx: ev.from.x - ev.to.x, dy: 0, start: performance.now() });
+    }
+  }
+  if (notes.length) toast(notes.join(' '));
+  return notes.length > 0;
+}
 function deny(msg) {
   toast(msg);
   sfx.deny();
@@ -299,7 +372,9 @@ function liftParcel(id) {
   const r = applyAction(run, { type: 'lift', id });
   if (!r.ok) { deny(r.denial); return; }
   sfx.lift();
-  toast(`${run.round.parcels[id].name} lifted back to the table.`);
+  if (!announceEvents(r.events)) {
+    toast(`${run.round.parcels[id].name} lifted back to the table.`);
+  }
   const L = layout();
   afterAction(r, L.cx, L.cy);
 }
@@ -319,7 +394,8 @@ function placeAt(targetX, targetY) {
   if (p.weight >= 3 && !settings.shake) trauma = Math.min(1, trauma + 0.22);
   const L = layout();
   burst(L.ox + (targetX + 0.5) * L.cell, L.oy + (targetY + 0.5) * L.cell, '#e8d9ae', 12);
-  if (run.status === 'packing'
+  const spoke = announceEvents(r.events);
+  if (!spoke && run.status === 'packing'
     && packedCount(run) === run.round.parcels.length) {
     const b = balance(run);
     toast(`All packed, but the beam sits ${b.left} : ${b.right} — ` +
@@ -536,7 +612,9 @@ function drawBackdrop(t) {
   ctx.textAlign = 'center';
   ctx.fillText('POST', pbX, pbY - 38);
 
-  // the village dog, asleep by the postbox (a sealed rule, for now)
+  // the village dog by the postbox: asleep while his rule is
+  // sealed, awake and watching the satchel once it binds
+  const dogAwake = !!(run && screen !== 'menu' && run.round.rules.dog);
   const dogX = pbX + 40, dogY = baseY;
   const breathe = Math.sin(t * 1.4) * 1.6;
   ctx.fillStyle = 'rgba(20,16,12,0.30)';
@@ -545,26 +623,40 @@ function drawBackdrop(t) {
   ctx.beginPath(); ctx.ellipse(dogX, dogY - 13 + breathe * 0.3, 35, 17 + breathe * 0.4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#7d5a3a';
   ctx.beginPath(); ctx.ellipse(dogX - 6, dogY - 19 + breathe * 0.3, 30, 13, -0.12, 0, Math.PI * 2); ctx.fill();
-  // head resting on paws, ear flopped
+  // head: resting on paws asleep, raised and watching awake
+  const headY = dogAwake ? dogY - 30 : dogY - 11;
   ctx.fillStyle = '#8a6540';
-  ctx.beginPath(); ctx.ellipse(dogX + 34, dogY - 11, 17, 12, 0.15, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(dogX + 34, headY, 17, 12, 0.15, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#5d3f26';
-  ctx.beginPath(); ctx.ellipse(dogX + 27, dogY - 17, 7, 12, 0.5, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(dogX + 40, dogY - 13, 4.5, 0.25, Math.PI - 0.4); ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(dogX + 27, headY - 6, 7, 12, dogAwake ? -0.25 : 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  if (dogAwake) {
+    ctx.fillStyle = '#2b2118';
+    ctx.beginPath(); ctx.arc(dogX + 40, headY - 3, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fdf3da';
+    ctx.beginPath(); ctx.arc(dogX + 41, headY - 4, 0.9, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(dogX + 40, headY - 2, 4.5, 0.25, Math.PI - 0.4); ctx.stroke();
+  }
   ctx.fillStyle = '#2b2118';
-  ctx.beginPath(); ctx.ellipse(dogX + 50, dogY - 8, 4, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(dogX + 50, headY + 3, 4, 3.2, 0, 0, Math.PI * 2); ctx.fill();
   // front paws stretched out, tail curled round
   ctx.fillStyle = '#7d5a3a';
   rr(dogX + 22, dogY - 6, 30, 7, 3.5); ctx.fill();
   ctx.strokeStyle = '#6e4f33'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.arc(dogX - 34, dogY - 10, 15, Math.PI * 0.55, Math.PI * 1.5); ctx.stroke();
+  const wag = dogAwake ? Math.sin(t * 9) * 0.35 : 0;
+  ctx.beginPath();
+  ctx.arc(dogX - 34, dogY - 10, 15, Math.PI * 0.55 + wag, Math.PI * 1.5 + wag);
+  ctx.stroke();
   ctx.fillStyle = '#e8dcc2';
   ctx.beginPath(); ctx.arc(dogX - 46, dogY - 22, 5.5, 0, Math.PI * 2); ctx.fill();
-  // rising sleep marks
+  // rising sleep marks (only while he sleeps)
   ctx.fillStyle = 'rgba(253,243,218,0.85)';
   ctx.textAlign = 'center';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (dogAwake ? 0 : 3); i++) {
     const ph = (t * 0.22 + i / 3) % 1;
     ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
     ctx.font = `italic bold ${11 + ph * 9}px Georgia, serif`;
@@ -665,10 +757,11 @@ function drawGlass(x, y, s) {
   ctx.stroke();
 }
 
-function drawParcelCells(cells, parcel, L, alpha, ghostState) {
+function drawParcelCells(cells, parcel, L, alpha, ghostState, off = null) {
   const inset = 3;
   ctx.save();
   ctx.globalAlpha = alpha;
+  if (off) ctx.translate(off.x * L.cell, off.y * L.cell);
   for (const [x, y] of cells) {
     const px = L.ox + x * L.cell, py = L.oy + y * L.cell;
     ctx.fillStyle = ghostState === 'bad' ? '#c46a5a'
@@ -722,9 +815,11 @@ function drawParcelCells(cells, parcel, L, alpha, ghostState) {
     const sx = L.ox + fx * L.cell + L.cell - 17, sy = L.oy + fy * L.cell + 15;
     ctx.save();
     ctx.translate(sx, sy); ctx.rotate(-0.14);
-    ctx.strokeStyle = '#2e4a6b'; ctx.lineWidth = 1.8;
+    const stampInk = parcel.stop === 1 && run && run.round.rules.delivery
+      ? '#963a2c' : '#2e4a6b';
+    ctx.strokeStyle = stampInk; ctx.lineWidth = parcel.stop === 1 ? 2.2 : 1.8;
     ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#2e4a6b';
+    ctx.fillStyle = stampInk;
     ctx.font = 'bold 12px Georgia, serif';
     ctx.fillText(String(parcel.stop), 0, 4);
     ctx.restore();
@@ -817,7 +912,9 @@ function drawSatchel(L, t) {
     ctx.font = 'italic bold 12.5px Georgia, serif';
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(196,220,242,0.95)';
-    ctx.fillText('~ the wet rim ~', L.ox + L.gw, L.oy - 9);
+    ctx.fillText(round.rules.rain
+      ? '~ rain on the rim — wedge it ~' : '~ the wet rim ~',
+    L.ox + L.gw, L.oy - 9);
   }
   // centre divider: the two halves of the beam
   ctx.strokeStyle = 'rgba(243,217,139,0.9)'; ctx.lineWidth = 3;
@@ -827,12 +924,35 @@ function drawSatchel(L, t) {
   ctx.lineTo(L.ox + L.gw / 2, L.oy + L.gh + 6);
   ctx.stroke();
   ctx.setLineDash([]);
-  // placed parcels
+  // placed parcels (sliding ones ease from where they were)
+  const nowMs = performance.now();
   run.placed.forEach((pl, id) => {
     if (!pl) return;
+    let off = null;
+    const slide = slides.get(id);
+    if (slide) {
+      const k = Math.min(1, (nowMs - slide.start) / 380);
+      const ease = 1 - (1 - k) * (1 - k);
+      off = { x: slide.dx * (1 - ease), y: slide.dy * (1 - ease) };
+      if (k >= 1) slides.delete(id);
+    }
     drawParcelCells(cellsAt(round.parcels[id], pl.rot, pl.x, pl.y),
-      round.parcels[id], L, 1, null);
+      round.parcels[id], L, 1, null, off);
   });
+  // rain streaks over the satchel when the rain binds
+  if (round.rules.rain) {
+    ctx.strokeStyle = 'rgba(196,220,242,0.55)';
+    ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 46; i++) {
+      const rx = L.ox - 30 + ((i * 173) % Math.max(60, L.gw + 60));
+      const fall = (t * 340 + i * 97) % (L.gh + 130);
+      const ry = L.oy - 96 + fall;
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 3.5, ry + 13);
+    }
+    ctx.stroke();
+  }
   // ghost preview (where it would land — never where it should)
   if (held && screen === 'play' && run.status === 'packing') {
     const a = anchorFor(cursor.x, cursor.y);
@@ -841,7 +961,9 @@ function drawSatchel(L, t) {
     const grid = occupancy(run, held.id);
     const bad = cells.some(([x, y]) => x < 0 || y < 0 || x >= round.cols
       || y >= round.rows || grid.has(x + ',' + y))
-      || !!crushConflict(run, held.id, held.rot, a.x, a.y);
+      || !!crushConflict(run, held.id, held.rot, a.x, a.y)
+      || (round.rules.delivery
+        && !!deliveryConflict(run, held.id, held.rot, a.x, a.y));
     drawParcelCells(cells, p, L, 0.62, bad ? 'bad' : 'ok');
   }
   // keyboard cursor
@@ -905,6 +1027,8 @@ window.__satchel = {
     total: run ? run.round.parcels.length : 0,
     held: held ? held.id : null,
     balance: run ? balance(run) : null,
+    rules: run ? { ...run.round.rules } : null,
+    events: lastEvents.map((e) => ({ kind: e.kind, id: e.id, moved: e.moved })),
   }),
   start: (n) => startRound(n),
   layout: () => layout(),

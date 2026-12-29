@@ -27,13 +27,22 @@ walk, and never let the heavy post sit on the fragile.
   weight to that half of the satchel). Three pips is heavy; the
   wineglass mark is fragile. A heavy parcel directly above a
   fragile one would crush it — the satchel refuses, by name, free.
-- The circled number is the delivery stop. Three sealed rules wait
-  on the waybill — delivery order, rain on the rim, and the village
-  dog. They bind in later rounds.
+- The circled number is the delivery stop. Three village rules
+  unseal one at a time and then combine:
+  - **Delivery order** (from round VII): the first stop rides on
+    top. Packing a later stop directly over an earlier one — or
+    under a later one — is refused by name, free.
+  - **Rain on the rim** (from round VIII): after each pack, an
+    unwedged parcel touching the top row slips one pocket toward
+    the centre. Wedge rim parcels against a wall or a neighbour.
+  - **The village dog** (from round IX): every fourth move he
+    noses the lightest packed parcel one pocket toward the nearer
+    wall, unless it is sandwiched fast. The paw-print chip counts
+    down to his next nudge.
 - **Shift+R** (or Backspace) empties the satchel and sorts anew.
   **P** pauses, **M** mutes, **Esc** returns to the waybills.
 
-## Rounds (v0.3.0)
+## Rounds (v0.4.0)
 
 | Round | Name | Satchel | Parcels | Par | Bell |
 |-------|------|---------|---------|-----|------|
@@ -45,18 +54,18 @@ walk, and never let the heavy post sit on the fragile.
 | VI | The Long Round | 8×4 | 10 | 10 | 14 |
 | VII | Post Office Row | 6×4 | 10 | 10 | 13 |
 | VIII | Rain Over the Green | 8×4 | 10 | 10 | 14 |
-| IX | The Dog at the Gate | 6×5 | 10 | 10 | 14 |
+| IX | The Dog at the Gate | 8×4 | 10 | 10 | 14 |
 | X | Market Cross | 8×4 | 10 | 10 | 14 |
 | XI | Wet Paws | 6×5 | 10 | 10 | 15 |
 | XII | The Whole Village | 8×5 | 10 | 10 | 15 |
 
-All twelve rounds are on the waybill menu. Round IV introduces the
-square parcel; stop stamps spread wider, the satchel rim glistens wet
-from round IV on, and the village dog sleeps by the postbox — the
-three sealed rules showing their faces before they bind in the next
-milestone.
-Every shipped round is solver-certified: a backtracking solver proves
-a balanced, crush-safe pack exists, and the solver line wins at par.
+All twelve rounds are on the waybill menu. Rounds I–VI teach the
+pack, the beam and the crush rule with the three village rules
+sealed but visible; VII, VIII and IX unseal one each, X–XII combine
+them. Every shipped round is solver-certified under its binding
+rules: a backtracking solver proves a balanced, crush-safe,
+stop-safe pack exists and that a placement order packs it at par
+without a rain slip or a dog nudge displacing anything.
 
 ## Tech
 

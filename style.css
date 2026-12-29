@@ -47,6 +47,9 @@ button { font-family: inherit; cursor: pointer; }
 }
 .chip .chip-glyph { font-weight: bold; color: #963a2c; }
 .chip.live { border-style: solid; border-color: #963a2c; color: #7c2d20; background: #fbe9d9; }
+.chip .chip-glyph { display: inline-flex; align-items: center; }
+.chip .chip-note { font-style: italic; opacity: .85; }
+.chip .paws { display: inline-flex; gap: 2px; color: #963a2c; }
 #hint {
   margin-top: 7px; font-size: 13.5px; line-height: 1.32; color: #4a3d1e;
   border-left: 3px solid #b08d4f; padding-left: 10px;
@@ -103,6 +106,10 @@ button { font-family: inherit; cursor: pointer; }
   border: 1.5px solid #2e4a6b; color: #2e4a6b; border-radius: 50%;
   width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center;
   font-size: 11.5px; font-weight: bold; transform: rotate(-8deg); background: rgba(255,255,255,.5);
+}
+.stop-stamp.first {
+  border-color: #963a2c; color: #963a2c; border-width: 2.2px;
+  background: #fbe9d9;
 }
 .pips { display: inline-flex; gap: 3px; }
 .pip { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3d98b, #b08d4f 70%); border: 1px solid #7a5a1e; }
