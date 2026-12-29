@@ -1,10 +1,10 @@
-// The Postman's Satchel v0.2.0 — dawn village packing puzzle.
+// The Postman's Satchel v0.3.0 — dawn village packing puzzle.
 // Canvas 2D, discrete clicks/taps only, no oracle: the ghost shows
 // where a parcel would land, never where it should.
 import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
-} from './physics.js?v=0.2.0';
+} from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -206,7 +206,7 @@ function renderMenu() {
   wrap.innerHTML = '';
   for (let n = 1; n <= 12; n++) {
     const round = ROUNDS[n - 1];
-    const open = !!round; // shipped rounds are open; IV-XII sealed until built
+    const open = !!round; // shipped rounds are open
     const btn = document.createElement('button');
     btn.className = 'round-card';
     btn.disabled = !open;

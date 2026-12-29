@@ -1,8 +1,8 @@
-// The Postman's Satchel v0.2.0 — pure packing sim + solver.
+// The Postman's Satchel v0.3.0 — pure packing sim + solver.
 // No DOM, no randomness: the satchel, balance, crush rule and
 // ranks are deterministic; rounds are solver-certified.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const SHAPES = {
   letter: [[0, 0]],
@@ -161,6 +161,114 @@ export const ROUNDS = [
       P('Mrs Hart — seed packets', 'domino', 1, 2),
       P('Choir — organ stops', 'domino', 2, 4),
       P('Old Tomas — twine ball', 'letter', 1, 3),
+    ],
+  },
+  {
+    n: 7, name: 'Post Office Row', cols: 6, rows: 4,
+    allowance: 1, moveLimit: 13, rules: { ...SEALED },
+    hint: 'Stops run to six and nearly every pocket will be wanted. ' +
+      'Read the stamps as you pack — the first stop matters soon.',
+    parcels: [
+      P('Miss Wren — glass beads', 'domino', 1, 2, true),
+      P('Bakery — bun tins', 'domino', 2, 3),
+      P('The verger — a surplice', 'ell3', 2, 1),
+      P('The smith — iron wedges', 'domino', 3, 2),
+      P('Mrs Hart — curtain cloth', 'ell3', 2, 5),
+      P('Dr Ash — a phial', 'letter', 1, 4, true),
+      P('The miller — a barley sack', 'straight3', 3, 2),
+      P('The farrier — shoeing irons', 'ell3', 3, 4),
+      P('Old Tomas — a seed tin', 'letter', 2, 3),
+      P('Widow Pell — quilt pieces', 'ell3', 2, 6),
+    ],
+  },
+  {
+    n: 8, name: 'Rain Over the Green', cols: 8, rows: 4,
+    allowance: 1, moveLimit: 14, rules: { ...SEALED },
+    hint: 'A wide satchel, wet rim from end to end. Wedge the top ' +
+      'row snug against its neighbours — rain is on its way.',
+    parcels: [
+      P('Dr Ash — lamp chimneys', 'straight3', 1, 3, true),
+      P('Miss Wren — lace collars', 'ell3', 1, 4),
+      P('The tanner — lead weights', 'ell3', 3, 3),
+      P('Widow Pell — jam jars', 'domino', 1, 2, true),
+      P('Bakery — proving cloths', 'ell3', 2, 3),
+      P('Schoolhouse — wall charts', 'straight3', 2, 1),
+      P('The smith — a length of chain', 'domino', 3, 3),
+      P('Mrs Hart — eggs in straw', 'ell3', 1, 5, true),
+      P('The miller — mill picks', 'ell3', 3, 3),
+      P('Choir — sheet music', 'letter', 1, 3),
+    ],
+  },
+  {
+    n: 9, name: 'The Dog at the Gate', cols: 6, rows: 5,
+    allowance: 1, moveLimit: 14, rules: { ...SEALED },
+    hint: 'A deeper satchel, and the dog awake at the gate, eyeing ' +
+      'the light parcels. Pack as if he might nudge one.',
+    parcels: [
+      P('Old Tomas — lamp oil', 'domino', 2, 3),
+      P('Dr Ash — a phial rack', 'straight3', 1, 1, true),
+      P('Miss Wren — meringues', 'ell3', 1, 4, true),
+      P('The farrier — a rasp', 'letter', 2, 3),
+      P('Bakery — icing flowers', 'straight3', 1, 1, true),
+      P('The smith — horseshoes', 'ell3', 3, 2),
+      P('The miller — a barley sack', 'straight3', 3, 4),
+      P('The tanner — sole leather', 'ell3', 3, 5),
+      P('Choir — a handbell case', 'domino', 2, 4),
+      P('Mrs Hart — ribbon lengths', 'ell3', 1, 6),
+    ],
+  },
+  {
+    n: 10, name: 'Market Cross', cols: 8, rows: 4,
+    allowance: 1, moveLimit: 14, rules: { ...SEALED },
+    hint: 'Market day, and nearly every pocket wanted. Stops and ' +
+      'the wet rim both show their faces — pack it level.',
+    parcels: [
+      P('The smith — gate ironwork', 'ell3', 3, 2),
+      P('Miss Wren — gloves', 'ell3', 1, 1),
+      P('The miller — a sack of meal', 'ell3', 3, 2),
+      P('Dr Ash — glass droppers', 'ell3', 1, 4, true),
+      P('Old Tomas — a brass padlock', 'letter', 2, 3),
+      P('The farrier — iron bars', 'straight3', 3, 3),
+      P('Bakery — cream horns', 'ell3', 1, 2, true),
+      P('Schoolhouse — copybooks', 'ell3', 2, 3),
+      P('Choir — surplices', 'ell3', 1, 2),
+      P('Widow Pell — a patchwork quilt', 'square', 2, 5),
+    ],
+  },
+  {
+    n: 11, name: 'Wet Paws', cols: 6, rows: 5,
+    allowance: 1, moveLimit: 15, rules: { ...SEALED },
+    hint: 'Rain on the rim and pawprints in the lane. Wedge the ' +
+      'light things where they cannot wander.',
+    parcels: [
+      P('Mrs Hart — seed trays', 'ell3', 2, 1),
+      P('Dr Ash — vaccine vials', 'ell3', 1, 1, true),
+      P('Bakery — flour sacks', 'ell3', 2, 4),
+      P('The smith — iron staples', 'domino', 3, 3),
+      P('The miller — a drive chain', 'straight3', 3, 4),
+      P('Schoolhouse — map rolls', 'straight3', 2, 2),
+      P('Miss Wren — china cups', 'ell3', 1, 6, true),
+      P('Choir — a postcard', 'letter', 1, 5),
+      P('The tanner — leather offcuts', 'ell3', 3, 2),
+      P('Widow Pell — lace', 'ell3', 1, 7),
+    ],
+  },
+  {
+    n: 12, name: 'The Whole Village', cols: 8, rows: 5,
+    allowance: 1, moveLimit: 15, rules: { ...SEALED },
+    hint: 'The whole village in one satchel: every stop, the wet ' +
+      'rim, the dog at the gate. Pack it level, postman.',
+    parcels: [
+      P('The verger — candle boxes', 'ell3', 2, 2),
+      P('Dr Ash — glass tubing', 'straight3', 1, 2, true),
+      P('The smith — forge coal', 'ell3', 3, 1),
+      P('The miller — millstone grit', 'ell3', 3, 4),
+      P('Miss Wren — a glass ornament', 'letter', 1, 3, true),
+      P('Bakery — a fruit cake', 'square', 2, 2),
+      P('The farrier — iron shoes', 'ell3', 3, 1),
+      P('Mrs Hart — preserving jars', 'square', 1, 2, true),
+      P('Choir — a robe box', 'square', 1, 5),
+      P('Widow Pell — winter blankets', 'square', 3, 2),
     ],
   },
 ];
@@ -339,38 +447,84 @@ export function applyAction(run, action) {
 
 // Backtracking solver: proves a round solvable with balance and
 // crush satisfied. Returns placements indexed by parcel id, or
-// null. Largest parcels first; balance pruned at the leaf only
-// (grids are small), crush checked on every placement.
-export function solve(round) {
-  const run = newRun(round);
+// null. Largest parcels first; the beam is pruned by bounds (each
+// unplaced parcel's possible left-minus-right contribution is
+// precomputed, so a branch dies as soon as no completion can land
+// inside the allowance), crush checked on every placement.
+export function solve(round, nodeLimit = Infinity) {
   const order = round.parcels.map((p) => p.id).sort((a, b) =>
     SHAPES[round.parcels[b].shape].length
     - SHAPES[round.parcels[a].shape].length
     || round.parcels[b].weight - round.parcels[a].weight);
-  function rec(k) {
-    if (k === order.length) return isBalanced(run);
-    const id = order[k];
-    const p = round.parcels[id];
+  // Every legal pocket for each parcel, with its beam contribution.
+  const options = round.parcels.map((p) => {
+    const out = [];
     for (const { rot, cells } of rotations(p.shape)) {
       const w = Math.max(...cells.map((c) => c[0])) + 1;
       const h = Math.max(...cells.map((c) => c[1])) + 1;
       for (let y = 0; y + h <= round.rows; y++) {
         for (let x = 0; x + w <= round.cols; x++) {
-          const placed = applyAction(run, { type: 'place', id, rot, x, y });
-          if (!placed.ok) continue;
-          // applyAction spends moves / may settle; solver ignores
-          // the move limit, so keep the run open while searching.
-          run.status = 'packing'; run.rank = null;
-          if (rec(k + 1)) return true;
-          run.placed[id] = null;
-          run.placedOrder = run.placedOrder.filter((i) => i !== id);
-          run.moves--;
+          const placed = cells.map(([cx, cy]) => [x + cx, y + cy]);
+          let delta = 0;
+          for (const [cx] of placed) {
+            delta += cx < round.cols / 2 ? p.weight : -p.weight;
+          }
+          out.push({ rot, x, y, cells: placed, delta });
         }
       }
     }
+    return out;
+  });
+  // Suffix bounds on the beam contribution of parcels order[k..].
+  const sufMin = new Array(order.length + 1).fill(0);
+  const sufMax = new Array(order.length + 1).fill(0);
+  for (let k = order.length - 1; k >= 0; k--) {
+    const deltas = options[order[k]].map((o) => o.delta);
+    sufMin[k] = sufMin[k + 1] + Math.min(...deltas);
+    sufMax[k] = sufMax[k + 1] + Math.max(...deltas);
+  }
+  const owner = new Array(round.cols * round.rows).fill(-1);
+  const chosen = round.parcels.map(() => null);
+  function crushFree(id, opt) {
+    const p = round.parcels[id];
+    for (const [cx, cy] of opt.cells) {
+      if (p.weight >= 3 && cy + 1 < round.rows) {
+        const below = owner[(cy + 1) * round.cols + cx];
+        if (below >= 0 && round.parcels[below].fragile) return false;
+      }
+      if (p.fragile && cy > 0) {
+        const above = owner[(cy - 1) * round.cols + cx];
+        if (above >= 0 && round.parcels[above].weight >= 3) return false;
+      }
+    }
+    return true;
+  }
+  let nodes = 0;
+  function rec(k, diff) {
+    if (++nodes > nodeLimit) return false;
+    if (diff + sufMax[k] < -round.allowance
+      || diff + sufMin[k] > round.allowance) return false;
+    if (k === order.length) return Math.abs(diff) <= round.allowance;
+    const id = order[k];
+    // Try pockets that keep the beam nearest level first.
+    const opts = [...options[id]]
+      .sort((a, b) => Math.abs(diff + a.delta) - Math.abs(diff + b.delta));
+    for (const opt of opts) {
+      if (opt.cells.some(([cx, cy]) => owner[cy * round.cols + cx] >= 0)) continue;
+      if (!crushFree(id, opt)) continue;
+      opt.cells.forEach(([cx, cy]) => { owner[cy * round.cols + cx] = id; });
+      chosen[id] = opt;
+      if (rec(k + 1, diff + opt.delta)) return true;
+      chosen[id] = null;
+      opt.cells.forEach(([cx, cy]) => { owner[cy * round.cols + cx] = -1; });
+    }
     return false;
   }
-  if (!rec(0)) return null;
+  if (!rec(0, 0)) return null;
+  const run = newRun(round);
+  chosen.forEach((opt, id) => {
+    run.placed[id] = { rot: opt.rot, x: opt.x, y: opt.y };
+  });
   return {
     placements: run.placed.map((pl) => ({ ...pl })),
     balance: balance(run),
