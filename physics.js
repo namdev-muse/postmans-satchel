@@ -1,10 +1,10 @@
-// The Postman's Satchel v0.4.1 — pure packing sim + solver.
+// The Postman's Satchel v0.5.0 — pure packing sim + solver.
 // No DOM, no randomness: the satchel, balance, crush rule and
 // ranks are deterministic; rounds are solver-certified. M4
 // unseals the depth systems: delivery order (VII), rain on the
 // rim (VIII), the village dog (IX), combined X-XII.
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.5.0';
 
 export const SHAPES = {
   letter: [[0, 0]],
@@ -225,7 +225,7 @@ export const ROUNDS = [
   },
   {
     n: 10, name: 'Market Cross', cols: 8, rows: 4,
-    allowance: 1, moveLimit: 16, rules: RULES(true, true, false),
+    allowance: 2, moveLimit: 16, rules: RULES(true, true, false),
     hint: 'Market day: first stop on top, and rain on the rim. ' +
       'Early stops want the top row — wedge them there.',
     parcels: [
@@ -243,7 +243,7 @@ export const ROUNDS = [
   },
   {
     n: 11, name: 'Wet Paws', cols: 6, rows: 5,
-    allowance: 1, moveLimit: 17, rules: RULES(false, true, true),
+    allowance: 2, moveLimit: 17, rules: RULES(false, true, true),
     hint: 'Rain slips the rim toward the centre; the dog noses the ' +
       'lightest toward the wall. Wedge the light things fast.',
     parcels: [
@@ -261,7 +261,7 @@ export const ROUNDS = [
   },
   {
     n: 12, name: 'The Whole Village', cols: 8, rows: 5,
-    allowance: 1, moveLimit: 17, rules: RULES(true, true, true),
+    allowance: 2, moveLimit: 17, rules: RULES(true, true, true),
     hint: 'The whole village in one satchel: first stop on top, rain ' +
       'on the rim, the dog at the gate. Pack it level, postman.',
     parcels: [

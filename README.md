@@ -34,7 +34,8 @@ walk, and never let the heavy post sit on the fragile.
     under a later one — is refused by name, free.
   - **Rain on the rim** (from round VIII): after each pack, an
     unwedged parcel touching the top row slips one pocket toward
-    the centre. Wedge rim parcels against a wall or a neighbour.
+    the centre. Wedge rim parcels against a wall or a neighbour — brass ticks
+    mark a wedged rim parcel, a blue drip marks one the rain can take.
   - **The village dog** (from round IX): every fourth move he
     noses the lightest packed parcel one pocket toward the nearer
     wall, unless it is sandwiched fast. The paw-print chip counts
@@ -42,7 +43,7 @@ walk, and never let the heavy post sit on the fragile.
 - **Shift+R** (or Backspace) empties the satchel and sorts anew.
   **P** pauses, **M** mutes, **Esc** returns to the waybills.
 
-## Rounds (v0.4.1)
+## Rounds (v0.5.0)
 
 | Round | Name | Satchel | Parcels | Par | Bell |
 |-------|------|---------|---------|-----|------|

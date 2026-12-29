@@ -1,13 +1,14 @@
-// The Postman's Satchel v0.4.1 — dawn village packing puzzle.
-// M4 unseals delivery order (VII), rain on the rim (VIII) and
-// the village dog (IX), combined X-XII.
+// The Postman's Satchel v0.5.0 — dawn village packing puzzle.
+// M5 PEAK pass: authored materials, layered village, compact HUD
+// clear of the beam, wedged-rim tell, pack squash. Allowance 2 on
+// X-XII ships here (M4 gate note).
 // Canvas 2D, discrete clicks/taps only, no oracle: the ghost shows
 // where a parcel would land, never where it should.
 import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
-  deliveryConflict,
-} from './physics.js?v=0.4.1';
+  deliveryConflict, isWedged,
+} from './physics.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
@@ -35,6 +36,7 @@ let mouse = { x: -999, y: -999, inside: false };
 let cursor = { x: 0, y: 0 };
 let particles = [];
 let slides = new Map(); // id -> {dx, dy, start} parcel slide animation
+let landedAt = new Map(); // id -> ms, pack squash
 let lastEvents = [];
 let trauma = 0;
 let toastTimer = 0;
@@ -107,11 +109,11 @@ function layout() {
   const round = run ? run.round : ROUNDS[0];
   const wide = W > 900 && W > H * 0.95;
   const cell = wide
-    ? Math.min((W - 322) * 0.66 / round.cols, H * 0.50 / round.rows, 72)
+    ? Math.min((W - 322) * 0.62 / round.cols, H * 0.42 / round.rows, 70)
     : Math.min(W * 0.86 / round.cols, H * 0.30 / round.rows, 118);
   const gw = cell * round.cols, gh = cell * round.rows;
   const cx = wide ? (W - 322) / 2 : W / 2;
-  const cy = wide ? H * 0.66 : H * 0.42;
+  const cy = wide ? H * 0.705 : H * 0.42;
   return { cell, gw, gh, ox: cx - gw / 2, oy: cy - gh / 2, cx, cy, wide };
 }
 
@@ -387,9 +389,11 @@ function placeAt(targetX, targetY) {
   if (!held) { deny('Nothing in hand — pick a waybill from the table first.'); return; }
   const a = anchorFor(targetX, targetY);
   const p = run.round.parcels[held.id];
+  const heldIdBefore = held.id;
   const r = applyAction(run, { type: 'place', id: held.id, rot: held.rot, x: a.x, y: a.y });
   if (!r.ok) { deny(r.denial); return; }
   held = null;
+  landedAt.set(heldIdBefore, performance.now());
   sfx.place(p.weight >= 3);
   if (p.weight >= 3 && !settings.shake) trauma = Math.min(1, trauma + 0.22);
   const L = layout();
@@ -519,6 +523,33 @@ $('set-flash').addEventListener('change', (e) => { settings.flash = e.target.che
 $('set-volume').addEventListener('input', (e) => { settings.volume = Number(e.target.value); saveSettings(); });
 
 /* ---------------- drawing ---------------- */
+// Procedural grain: leather speckle + paper fibre, baked once.
+function grainCanvas(base, flecks, n, fibre) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+  let seed = 1234567;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = flecks[i % flecks.length];
+    if (fibre) g.fillRect(rnd() * 128, rnd() * 128, 4 + rnd() * 9, 1);
+    else { g.beginPath(); g.arc(rnd() * 128, rnd() * 128, 0.6 + rnd() * 1.7, 0, 7); g.fill(); }
+  }
+  return c;
+}
+const leatherGrain = grainCanvas('rgba(0,0,0,0)',
+  ['rgba(46,26,12,0.20)', 'rgba(255,220,170,0.10)', 'rgba(30,16,6,0.16)'], 900, false);
+const kraftGrain = grainCanvas('rgba(0,0,0,0)',
+  ['rgba(122,90,52,0.13)', 'rgba(255,250,235,0.16)'], 420, true);
+let leatherPat = null, kraftPat = null;
+function grainOverlay(pat, x, y, w, h, r) {
+  ctx.save();
+  rr(x, y, w, h, r); ctx.clip();
+  ctx.fillStyle = pat;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
 function rr(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -538,6 +569,29 @@ function drawBackdrop(t) {
   sky.addColorStop(1, '#f7d9a8');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
+  // last stars, fading as the dawn takes the sky
+  for (let i = 0; i < 70; i++) {
+    const sx = ((i * 197.3) % W), sy = ((i * 89.7) % (H * 0.34));
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + i * 1.7));
+    ctx.fillStyle = `rgba(253,243,218,${0.5 * tw * (1 - sy / (H * 0.36))})`;
+    ctx.beginPath(); ctx.arc(sx, sy, i % 5 === 0 ? 1.8 : 1.1, 0, 7); ctx.fill();
+  }
+  // church spire on the far hill
+  ctx.fillStyle = '#3d4159';
+  const spX = W * 0.315;
+  const spY = H * 0.66 - Math.sin(spX * 0.004 + 1.2) * H * 0.05
+    - Math.sin(spX * 0.011) * 12 + 8;
+  ctx.fillRect(spX - 13, spY - 52, 26, 56);
+  ctx.beginPath();
+  ctx.moveTo(spX - 17, spY - 52); ctx.lineTo(spX, spY - 108); ctx.lineTo(spX + 17, spY - 52);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd98c';
+  ctx.fillRect(spX - 4, spY - 44, 8, 15);
+  ctx.strokeStyle = '#3d4159'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(spX, spY - 118); ctx.lineTo(spX, spY - 104);
+  ctx.moveTo(spX - 5, spY - 113); ctx.lineTo(spX + 5, spY - 113);
+  ctx.stroke();
   // sun, low over the rooftops
   const sunX = W * 0.78, sunY = H * 0.62;
   const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, H * 0.55);
@@ -583,16 +637,37 @@ function drawBackdrop(t) {
     }
     ctx.fillStyle = '#5a4030';
     ctx.fillRect(x + w * 0.66, baseY - h - h * 0.52, 11, h * 0.34);
-    // lit windows
-    ctx.fillStyle = '#ffd98c';
+    // roof shading + ridge
+    ctx.fillStyle = 'rgba(255,214,150,0.20)';
+    ctx.beginPath();
+    ctx.moveTo(x - 8, baseY - h);
+    ctx.lineTo(x + w / 2, baseY - h - h * 0.55);
+    ctx.lineTo(x + w / 2, baseY - h);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(20,16,12,0.28)';
+    ctx.fillRect(x, baseY - 7, w, 7);
+    // lit windows with cross frames and warm spill
     const cols = Math.max(1, Math.floor(w / 44));
     for (let i = 0; i < cols; i++) {
-      ctx.fillRect(x + 14 + i * 42, baseY - h + 18, 17, 22);
-      ctx.strokeStyle = 'rgba(70,50,30,0.8)';
-      ctx.strokeRect(x + 14 + i * 42, baseY - h + 18, 17, 22);
+      const wx = x + 14 + i * 42, wy = baseY - h + 18;
+      const spill = ctx.createRadialGradient(wx + 8, wy + 11, 2, wx + 8, wy + 11, 30);
+      spill.addColorStop(0, 'rgba(255,217,140,0.35)');
+      spill.addColorStop(1, 'rgba(255,217,140,0)');
+      ctx.fillStyle = spill;
+      ctx.beginPath(); ctx.arc(wx + 8, wy + 11, 30, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffd98c';
+      ctx.fillRect(wx, wy, 17, 22);
+      ctx.strokeStyle = 'rgba(70,50,30,0.9)'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(wx, wy, 17, 22);
+      ctx.beginPath();
+      ctx.moveTo(wx + 8.5, wy); ctx.lineTo(wx + 8.5, wy + 22);
+      ctx.moveTo(wx, wy + 11); ctx.lineTo(wx + 17, wy + 11);
+      ctx.stroke();
     }
     ctx.fillStyle = '#4a3428';
     ctx.fillRect(x + w / 2 - 11, baseY - 40, 22, 40);
+    ctx.fillStyle = '#ffd98c';
+    ctx.beginPath(); ctx.arc(x + w / 2 + 6, baseY - 20, 2, 0, 7); ctx.fill();
   };
   cottage(W * 0.02, 150, 104, '#8d7a68', '#5d4038');
   cottage(W * 0.20, 118, 84, '#7d6e60', '#4e3830');
@@ -683,6 +758,27 @@ function drawBackdrop(t) {
   ctx.fillRect(0, baseY, W, H - baseY);
   ctx.fillStyle = 'rgba(247,217,168,0.16)';
   for (let x = 20; x < W; x += 92) ctx.fillRect(x, baseY + (H - baseY) * 0.42, 44, 5);
+  // cobbles catching first light
+  for (let i = 0; i < 90; i++) {
+    const cxp = (i * 137.5) % W;
+    const cyp = baseY + 8 + ((i * 53.3) % Math.max(10, H - baseY - 16));
+    ctx.fillStyle = `rgba(247,217,168,${0.05 + (i % 4) * 0.025})`;
+    ctx.beginPath();
+    ctx.ellipse(cxp, cyp, 9 + (i % 3) * 4, 3.2, 0, 0, 7);
+    ctx.fill();
+  }
+  // garden fence silhouettes at the lane edges
+  ctx.fillStyle = '#262b40';
+  for (const fx0 of [W * 0.005, W * 0.905]) {
+    for (let i = 0; i < 5; i++) {
+      const fx = fx0 + i * 17;
+      ctx.fillRect(fx, baseY - 30, 5, 32);
+      ctx.beginPath();
+      ctx.moveTo(fx - 1, baseY - 30); ctx.lineTo(fx + 2.5, baseY - 38);
+      ctx.lineTo(fx + 6, baseY - 30); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillRect(fx0 - 3, baseY - 22, 84, 4);
+  }
   // birds heading out with the light
   ctx.strokeStyle = 'rgba(38,48,77,0.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
@@ -699,8 +795,8 @@ function drawBackdrop(t) {
 
 function drawBeam(L) {
   const b = balance(run);
-  const cx = L.cx, cy = L.oy - 94;
-  const half = Math.min(L.gw * 0.44, 230);
+  const cx = L.cx, cy = L.oy - 82;
+  const half = Math.min(L.gw * 0.42, 205);
   const tilt = Math.max(-0.16, Math.min(0.16, (b.right - b.left) * 0.012));
   // post
   ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -720,29 +816,37 @@ function drawBeam(L) {
     // strings + pan
     ctx.strokeStyle = 'rgba(90,64,48,0.9)'; ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - 26, e.y + 30);
-    ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + 26, e.y + 30);
+    ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - 24, e.y + 24);
+    ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + 24, e.y + 24);
     ctx.stroke();
-    ctx.fillStyle = '#b08d4f';
+    const panGrad = ctx.createLinearGradient(e.x - 30, e.y + 24, e.x + 30, e.y + 44);
+    panGrad.addColorStop(0, '#d9b96e'); panGrad.addColorStop(1, '#8a6a3b');
+    ctx.fillStyle = panGrad;
     ctx.beginPath();
-    ctx.moveTo(e.x - 32, e.y + 30);
-    ctx.quadraticCurveTo(e.x, e.y + 52, e.x + 32, e.y + 30);
-    ctx.quadraticCurveTo(e.x, e.y + 40, e.x - 32, e.y + 30);
+    ctx.moveTo(e.x - 30, e.y + 24);
+    ctx.quadraticCurveTo(e.x, e.y + 46, e.x + 30, e.y + 24);
+    ctx.quadraticCurveTo(e.x, e.y + 33, e.x - 30, e.y + 24);
     ctx.fill();
     ctx.strokeStyle = '#7a5a1e'; ctx.lineWidth = 1.6; ctx.stroke();
     // brass weights stacked in the pan
     ctx.fillStyle = '#8a6a3b';
     const stack = Math.min(4, Math.ceil(weight / 6));
     for (let k = 0; k < stack; k++) {
-      rr(e.x - 13 + k * 2, e.y + 24 - k * 8, 26 - k * 4, 8, 3); ctx.fill();
+      rr(e.x - 12 + k * 2, e.y + 19 - k * 7, 24 - k * 4, 7, 3); ctx.fill();
     }
+    // weight on a cream tag hung from the pan — owned, never clipped
+    ctx.fillStyle = 'rgba(253,246,224,0.94)';
+    rr(e.x - 17, e.y + 40, 34, 20, 5); ctx.fill();
+    ctx.strokeStyle = '#7a5a1e'; ctx.lineWidth = 1.3; ctx.stroke();
     ctx.fillStyle = '#3a2a10';
-    ctx.font = 'bold 16px Georgia, serif';
+    ctx.font = 'bold 15px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(String(weight), e.x, e.y + 46);
+    ctx.fillText(String(weight), e.x, e.y + 55);
     ctx.font = 'italic bold 12px Georgia, serif';
-    ctx.fillStyle = 'rgba(253,243,218,0.92)';
-    ctx.fillText(i === 0 ? 'left' : 'right', e.x, e.y + 68);
+    ctx.fillStyle = 'rgba(253,243,218,0.95)';
+    ctx.textAlign = i === 0 ? 'right' : 'left';
+    ctx.fillText(i === 0 ? 'left' : 'right', e.x + (i === 0 ? -38 : 38), e.y + 30);
+    ctx.textAlign = 'center';
   });
 }
 
@@ -765,13 +869,23 @@ function drawParcelCells(cells, parcel, L, alpha, ghostState, off = null) {
   if (off) ctx.translate(off.x * L.cell, off.y * L.cell);
   for (const [x, y] of cells) {
     const px = L.ox + x * L.cell, py = L.oy + y * L.cell;
-    ctx.fillStyle = ghostState === 'bad' ? '#c46a5a'
+    const base = ghostState === 'bad' ? '#c46a5a'
       : ghostState === 'ok' ? '#a8c69a' : TINTS[parcel.id % TINTS.length];
+    const pg = ctx.createLinearGradient(px, py, px + L.cell, py + L.cell);
+    pg.addColorStop(0, base); pg.addColorStop(1, base);
+    ctx.fillStyle = pg;
     rr(px + inset, py + inset, L.cell - inset * 2, L.cell - inset * 2, 7);
     ctx.fill();
-    // kraft paper shading
-    ctx.fillStyle = 'rgba(255,250,235,0.28)';
-    rr(px + inset, py + inset, L.cell - inset * 2, (L.cell - inset * 2) * 0.42, 7);
+    if (!ghostState && kraftPat) {
+      grainOverlay(kraftPat, px + inset, py + inset,
+        L.cell - inset * 2, L.cell - inset * 2, 7);
+    }
+    // kraft paper light + seated shade
+    ctx.fillStyle = 'rgba(255,250,235,0.30)';
+    rr(px + inset, py + inset, L.cell - inset * 2, (L.cell - inset * 2) * 0.40, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(90,58,28,0.20)';
+    rr(px + inset, py + L.cell - inset - 9, L.cell - inset * 2, 9, 5);
     ctx.fill();
   }
   // outline around the shape's outer edges + string cross
@@ -796,21 +910,30 @@ function drawParcelCells(cells, parcel, L, alpha, ghostState, off = null) {
     const bx = L.ox + Math.min(...xs) * L.cell, by = L.oy + Math.min(...ys) * L.cell;
     const bw = (Math.max(...xs) - Math.min(...xs) + 1) * L.cell;
     const bh = (Math.max(...ys) - Math.min(...ys) + 1) * L.cell;
-    ctx.strokeStyle = 'rgba(122,90,52,0.55)'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(110,78,42,0.75)'; ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.moveTo(bx + bw / 2, by + 5); ctx.lineTo(bx + bw / 2, by + bh - 5);
-    ctx.moveTo(bx + 5, by + bh / 2); ctx.lineTo(bx + bw - 5, by + bh / 2);
+    ctx.moveTo(bx + bw / 2 - 2, by + 5); ctx.lineTo(bx + bw / 2 - 2, by + bh - 5);
+    ctx.moveTo(bx + bw / 2 + 2, by + 5); ctx.lineTo(bx + bw / 2 + 2, by + bh - 5);
+    ctx.moveTo(bx + 5, by + bh / 2 - 2); ctx.lineTo(bx + bw - 5, by + bh / 2 - 2);
+    ctx.moveTo(bx + 5, by + bh / 2 + 2); ctx.lineTo(bx + bw - 5, by + bh / 2 + 2);
     ctx.stroke();
-    // addressee scrawl
-    const label = parcel.name.split('—')[0].trim();
-    ctx.font = `italic bold ${Math.max(11, L.cell * 0.19)}px Georgia, serif`;
+    ctx.fillStyle = '#8a6a3b';
+    ctx.beginPath(); ctx.arc(bx + bw / 2, by + bh / 2, 3.4, 0, 7); ctx.fill();
+    // addressee scrawl on a pasted label, capped inside the parcel
+    let label = parcel.name.split('—')[0].trim();
+    ctx.font = `italic bold ${Math.max(10.5, L.cell * 0.165)}px Georgia, serif`;
     ctx.textAlign = 'center';
-    const labelW = Math.min(bw - 10, ctx.measureText(label).width + 16);
-    ctx.fillStyle = 'rgba(253,246,224,0.88)';
-    rr(bx + bw / 2 - labelW / 2, by + bh / 2 - 13, labelW, 20, 6); ctx.fill();
-    ctx.strokeStyle = 'rgba(122,90,52,0.6)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = 'rgba(38,48,77,0.92)';
-    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 2, bw - 14);
+    if (bw < L.cell * 2.2 || ctx.measureText(label).width > bw - 26) {
+      label = label.replace(/^(The|Miss|Mrs|Dr)\s+/, '').split(' ')[0];
+    }
+    const labelW = Math.min(bw - 16, ctx.measureText(label).width + 14);
+    ctx.fillStyle = 'rgba(90,58,28,0.25)';
+    rr(bx + bw / 2 - labelW / 2 + 1.5, by + bh / 2 - 11.5, labelW, 19, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(253,246,224,0.92)';
+    rr(bx + bw / 2 - labelW / 2, by + bh / 2 - 13, labelW, 19, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(122,90,52,0.65)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(38,48,77,0.94)';
+    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 1.5, labelW - 8);
     // stop stamp on the first cell
     const [fx, fy] = cells[0];
     const sx = L.ox + fx * L.cell + L.cell - 17, sy = L.oy + fy * L.cell + 15;
@@ -856,6 +979,13 @@ function drawSatchel(L, t) {
   leather.addColorStop(1, '#633d22');
   ctx.fillStyle = leather;
   rr(bx, by, bw, bh, 20); ctx.fill();
+  if (leatherPat) grainOverlay(leatherPat, bx, by, bw, bh, 20);
+  const worn = ctx.createLinearGradient(bx, by, bx, by + bh);
+  worn.addColorStop(0, 'rgba(255,220,170,0.14)');
+  worn.addColorStop(0.25, 'rgba(255,220,170,0)');
+  worn.addColorStop(1, 'rgba(20,10,4,0.22)');
+  ctx.fillStyle = worn;
+  rr(bx, by, bw, bh, 20); ctx.fill();
   ctx.strokeStyle = '#4e3018'; ctx.lineWidth = 3; ctx.stroke();
   // flap band + straps + buckles
   ctx.fillStyle = '#6e4526';
@@ -887,6 +1017,12 @@ function drawSatchel(L, t) {
       const px = L.ox + x * L.cell, py = L.oy + y * L.cell;
       ctx.fillStyle = (x + y) % 2 ? 'rgba(60,36,18,0.55)' : 'rgba(74,45,23,0.55)';
       rr(px + 2, py + 2, L.cell - 4, L.cell - 4, 8); ctx.fill();
+      const inner = ctx.createLinearGradient(px, py, px, py + L.cell);
+      inner.addColorStop(0, 'rgba(16,8,3,0.42)');
+      inner.addColorStop(0.3, 'rgba(16,8,3,0)');
+      inner.addColorStop(1, 'rgba(255,220,170,0.10)');
+      ctx.fillStyle = inner;
+      rr(px + 2, py + 2, L.cell - 4, L.cell - 4, 8); ctx.fill();
       ctx.strokeStyle = 'rgba(253,232,190,0.28)'; ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
       rr(px + 6, py + 6, L.cell - 12, L.cell - 12, 6); ctx.stroke();
@@ -914,7 +1050,7 @@ function drawSatchel(L, t) {
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(196,220,242,0.95)';
     ctx.fillText(round.rules.rain
-      ? '~ rain on the rim — wedge it ~' : '~ the wet rim ~',
+      ? '~ wedge the rim ~' : '~ the wet rim ~',
     L.ox + L.gw, L.oy - 9);
   }
   // centre divider: the two halves of the beam
@@ -937,8 +1073,46 @@ function drawSatchel(L, t) {
       off = { x: slide.dx * (1 - ease), y: slide.dy * (1 - ease) };
       if (k >= 1) slides.delete(id);
     }
-    drawParcelCells(cellsAt(round.parcels[id], pl.rot, pl.x, pl.y),
-      round.parcels[id], L, 1, null, off);
+    const cells = cellsAt(round.parcels[id], pl.rot, pl.x, pl.y);
+    const landed = landedAt.get(id);
+    const sq = landed ? Math.min(1, (nowMs - landed) / 200) : 1;
+    if (sq < 1 && !settings.flash) {
+      const xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]);
+      const ccx = L.ox + (Math.min(...xs) + Math.max(...xs) + 1) / 2 * L.cell;
+      const ccy = L.oy + (Math.max(...ys) + 1) * L.cell;
+      const k = Math.sin(sq * Math.PI) * 0.045;
+      ctx.save();
+      ctx.translate(ccx, ccy); ctx.scale(1 + k, 1 - k); ctx.translate(-ccx, -ccy);
+      drawParcelCells(cells, round.parcels[id], L, 1, null, off);
+      ctx.restore();
+    } else {
+      drawParcelCells(cells, round.parcels[id], L, 1, null, off);
+    }
+    // wedged-rim tell: brass ticks when wedged, a drip when the
+    // rain can take it — the rule readable on the parcel itself
+    if (round.rules.rain && cells.some((c) => c[1] === 0)) {
+      const xs = cells.map((c) => c[0]);
+      const tx = L.ox + (Math.min(...xs) + Math.max(...xs) + 1) / 2 * L.cell;
+      if (isWedged(run, id)) {
+        ctx.strokeStyle = '#f3d98b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        for (const sgn of [-1, 1]) {
+          const ex = tx + sgn * (Math.max(...xs) - Math.min(...xs) + 1) * L.cell / 2;
+          ctx.beginPath();
+          ctx.moveTo(ex - sgn * 9, L.oy + 4); ctx.lineTo(ex - sgn * 2, L.oy + 4);
+          ctx.lineTo(ex - sgn * 2, L.oy + 13);
+          ctx.stroke();
+        }
+      } else {
+        const bob = Math.sin(t * 3.2 + id) * 2;
+        ctx.fillStyle = 'rgba(176,205,232,0.95)';
+        ctx.beginPath();
+        ctx.moveTo(tx, L.oy - 12 + bob);
+        ctx.quadraticCurveTo(tx + 5, L.oy - 3 + bob, tx, L.oy + 1 + bob);
+        ctx.quadraticCurveTo(tx - 5, L.oy - 3 + bob, tx, L.oy - 12 + bob);
+        ctx.fill();
+        ctx.strokeStyle = '#5d7ea6'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+    }
   });
   // rain streaks over the satchel when the rain binds
   if (round.rules.rain) {
@@ -998,6 +1172,10 @@ function frame(now) {
     ctx.translate((Math.random() * 2 - 1) * s, (Math.random() * 2 - 1) * s);
     trauma = Math.max(0, trauma - dt * 1.7);
   }
+  if (!leatherPat) {
+    leatherPat = ctx.createPattern(leatherGrain, 'repeat');
+    kraftPat = ctx.createPattern(kraftGrain, 'repeat');
+  }
   drawBackdrop(t);
   if (screen !== 'menu' && run) {
     // warm table light over the lower scene so the satchel reads
@@ -1014,6 +1192,11 @@ function frame(now) {
     ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  const vig = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.42, W / 2, H * 0.52, H * 0.95);
+  vig.addColorStop(0, 'rgba(18,20,38,0)');
+  vig.addColorStop(1, 'rgba(18,20,38,0.34)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
   ctx.restore();
   requestAnimationFrame(frame);
 }

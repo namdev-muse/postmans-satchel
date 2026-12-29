@@ -195,3 +195,52 @@ button { font-family: inherit; cursor: pointer; }
   #menu-cards { grid-template-columns: repeat(3, 1fr); }
   .menu-blurb { font-size: 15px; }
 }
+
+/* ---------- M5 PEAK pass ---------- */
+/* paper fibre over every waybill surface */
+#hud, #table, #menu-board, #settled-card, #paused-card {
+  background:
+    radial-gradient(circle at 18px 18px, #2b3248 7px, #b08d4f 8px, transparent 9px),
+    repeating-linear-gradient(97deg, rgba(150,116,60,.026) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(3deg, rgba(150,116,60,.02) 0 1px, transparent 1px 9px),
+    linear-gradient(160deg, #fdf6e0 0%, #f6e8c8 55%, #eedcae 100%);
+}
+/* compact HUD: clears the balance beam on 8-column rounds */
+#hud { width: min(412px, calc(100vw - 28px)); padding: 9px 14px 10px 34px; }
+#hud-title { font-size: 20px; margin: 1px 0 4px; }
+#hud-stats { font-size: 13px; gap: 2px 12px; }
+#hud-chips { margin-top: 6px; }
+.chip { font-size: 11px; padding: 1px 7px 1px 6px; }
+#hint { margin-top: 6px; font-size: 12.5px; line-height: 1.28; }
+#hud-buttons { margin-top: 8px; }
+/* postmark rings stamped on the menu board */
+#menu-board::before {
+  content: 'DAWN SORT · VILLAGE POST ·'; position: absolute;
+  top: 26px; right: 30px; width: 104px; height: 104px;
+  border: 2.5px solid rgba(150,58,44,.38); border-radius: 50%;
+  box-shadow: inset 0 0 0 5px rgba(253,246,224,.0), inset 0 0 0 7px rgba(150,58,44,.30);
+  color: rgba(150,58,44,.55); font-size: 10.5px; font-weight: bold;
+  letter-spacing: .18em; text-align: center; line-height: 1.5;
+  padding-top: 30px; transform: rotate(11deg); pointer-events: none;
+}
+#menu-board h1 { text-shadow: 0 2px 0 rgba(176,141,79,.45), 0 5px 14px rgba(90,64,20,.25); }
+#btn-start { box-shadow: 0 4px 0 #6e281c, 0 10px 22px rgba(110,40,28,.4); }
+.round-card {
+  background:
+    repeating-linear-gradient(90deg, rgba(150,116,60,.16) 0 5px, transparent 5px 10px) top / 100% 4px no-repeat,
+    linear-gradient(155deg, #fffaf0, #f3e2ba);
+}
+.round-card .rc-rank { text-transform: uppercase; }
+.waybill { box-shadow: 0 2px 5px rgba(90,64,20,.2), inset 0 1px 0 rgba(255,255,255,.7); }
+/* rank seal slams in */
+@keyframes seal-pop {
+  0% { transform: rotate(-8deg) scale(2.1); opacity: 0; }
+  55% { transform: rotate(-8deg) scale(.92); opacity: 1; }
+  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+}
+#settled-seal { animation: seal-pop .38s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes board-in {
+  from { transform: translateY(14px) rotate(-.4deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+#menu-board, #settled-card, #paused-card { animation: board-in .32s ease both; }
