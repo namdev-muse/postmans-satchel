@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.1.0 — shared headless-browser harness for
+// The Postman's Satchel v0.2.0 — shared headless-browser harness for
 // render-check / tail-check / screenshots. Serves the game dir over
 // local HTTP and launches headless Firefox (headless Chromium
 // throttles rAF in this VM; PW_BROWSER=chromium overrides).

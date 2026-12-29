@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.1.0 — sim smoke tests: packing,
+// The Postman's Satchel v0.2.0 — sim smoke tests: packing,
 // balance, crush, named free denials, ranks, sealed depth seeds.
 import {
   VERSION, ROUNDS, SYSTEMS, newRun, applyAction, balance,
@@ -12,8 +12,8 @@ function check(name, cond, extra) {
 }
 const place = (id, rot, x, y) => ({ type: 'place', id, rot, x, y });
 
-check('version 0.1.0', VERSION === '0.1.0', VERSION);
-check('three rounds shipped at M1', ROUNDS.length === 3);
+check('version 0.2.0', VERSION === '0.2.0', VERSION);
+check('six rounds shipped at M2', ROUNDS.length === 6);
 check('three depth systems seeded', SYSTEMS.length === 3);
 for (const round of ROUNDS) {
   check(`round ${round.n} systems sealed`,
@@ -45,6 +45,10 @@ check('ell3 rotations', rotations('ell3').length === 4);
 check('domino rotations', rotations('domino').length === 2);
 check('letter rotations', rotations('letter').length === 1);
 check('straight3 rotations', rotations('straight3').length === 2);
+check('square rotations', rotations('square').length === 1);
+check('stop stamps spread wider by round VI',
+  Math.max(...ROUNDS[5].parcels.map((p) => p.stop)) === 6);
+check('round VI wider satchel', ROUNDS[5].cols === 8);
 
 // named free denials
 {

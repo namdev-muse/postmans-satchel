@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.1.0 — headless render check: waybill
+// The Postman's Satchel v0.2.0 — headless render check: waybill
 // menu, round play, named denial, solver-line win via real clicks,
 // pause, settings, deep links, size-sweep screenshots.
 import { launchGame, makeChecker } from './browser-harness.js';
@@ -19,13 +19,13 @@ async function shot(name) {
 try {
   await game.goto();
   let s = await state();
-  check('hook reports version 0.1.0',
-    await page.evaluate(() => window.__satchel.version) === '0.1.0');
+  check('hook reports version 0.2.0',
+    await page.evaluate(() => window.__satchel.version) === '0.2.0');
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('#menu-board h1').isVisible());
   check('twelve waybill cards', await page.locator('#menu-cards .round-card').count() === 12);
-  check('rounds I-III open, IV-XII sealed',
-    await page.locator('#menu-cards .round-card:disabled').count() === 9);
+  check('rounds I-VI open, VII-XII sealed',
+    await page.locator('#menu-cards .round-card:disabled').count() === 6);
   check('three sealed system chips on menu',
     await page.locator('#menu-chips .chip').count() === 3);
   check('settings toggles present',
@@ -103,6 +103,16 @@ try {
   await page.waitForTimeout(300);
   s = await state();
   check('Escape returns to menu', s.screen === 'menu', s.screen);
+
+  // deep link to round VI: wider satchel, wet rim, ten waybills
+  await game.goto('?level=6&unlock=1');
+  await page.waitForTimeout(400);
+  s = await state();
+  check('deep link round VI', s.screen === 'play' && s.level === 6 && s.total === 10,
+    JSON.stringify(s));
+  check('round VI hint names the dog',
+    /dog/.test(await page.locator('#hint').textContent()));
+  await shot('round6-1280x720.png');
 
   // deep link to round III
   await game.goto('?level=3&unlock=1');
