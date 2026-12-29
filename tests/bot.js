@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.5.0 — bot harness: solver line wins at
+// The Postman's Satchel v1.0.0 — bot harness: solver line wins at
 // par; random, no-input and first-fit-greedy bots fail late rounds.
 import {
   ROUNDS, newRun, applyAction, solve, rotations, balance,
