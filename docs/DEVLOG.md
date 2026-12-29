@@ -1,5 +1,20 @@
 # Devlog — The Postman's Satchel
 
+## v0.3.0 — M3 the full twelve (2026-12-29)
+
+Rounds VII–XII join the waybill menu, so the whole village is
+sortable: Post Office Row (6×4, stops to six), Rain Over the Green
+(8×4, wet rim end to end), The Dog at the Gate (a deeper 6×5
+satchel), Market Cross (8×4, nearly every pocket wanted), Wet Paws
+(6×5, stops to seven) and The Whole Village (8×5, four square
+parcels). The three depth rules stay sealed for one more milestone,
+but their seeds are drawn into every hint. Each new round is
+solver-certified at par with the beam inside allowance 1; the
+first-fit greedy bot fails all six and random placement wins at most
+8/300. The solver itself learned to prune by beam bounds, so
+certifying the big satchels takes milliseconds instead of minutes.
+Baseline visual scorecard logged for the M5 PEAK pass.
+
 ## v0.2.0 — M2 rounds IV–VI (2026-12-29)
 
 Three more rounds, sawtooth-paced: Goose Green rests (par 8, bell
