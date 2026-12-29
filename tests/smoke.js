@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.4.1 — sim smoke tests: packing,
+// The Postman's Satchel v0.5.0 — sim smoke tests: packing,
 // balance, crush, named free denials, ranks, unsealed depth
 // systems (delivery VII / rain VIII / dog IX, combined X-XII)
 // with ablation evidence.
@@ -25,7 +25,7 @@ function check(name, cond, extra) {
 }
 const place = (id, rot, x, y) => ({ type: 'place', id, rot, x, y });
 
-check('version 0.4.1', VERSION === '0.4.1', VERSION);
+check('version 0.5.0', VERSION === '0.5.0', VERSION);
 check('twelve rounds shipped at M4', ROUNDS.length === 12);
 check('three depth systems seeded', SYSTEMS.length === 3);
 for (const round of ROUNDS) {
