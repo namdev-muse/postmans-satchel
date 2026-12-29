@@ -1,5 +1,20 @@
 # Devlog — The Postman's Satchel
 
+## v0.2.0 — M2 rounds IV–VI (2026-12-29)
+
+Three more rounds, sawtooth-paced: Goose Green rests (par 8, bell
+slack +4) and introduces the square parcel — a tea chest that will
+not turn smaller; Tannery Yard spikes (every one of the 24 pockets
+wanted, par 10); The Long Round climaxes on a wider 8×4 satchel
+with stops running to six. Depth seeds show their faces while the
+rules stay sealed: stop stamps spread wider, the top row of pockets
+glistens with a wet sheen and droplets labelled "the wet rim" from
+round IV on, and the village dog sleeps curled by the postbox,
+breathing, sleep marks rising. Bot evidence: solver line wins IV–VI
+at par rank S (beams 21:21, 26:25, 26:27); first-fit greedy fails
+all three (IV beam 26:16, V stuck with a parcel unplaced, VI beam
+34:19); random placement wins 7/300, 1/300 and 11/300.
+
 ## v0.1.0 — M1 core (2026-12-29, prebuilt locally by the chain)
 
 The seventy-fourth game, and the 2D game of its loop: a dawn village
