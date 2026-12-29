@@ -1,5 +1,16 @@
 # Devlog — The Postman's Satchel
 
+## v0.4.1 — playtest legibility fix (2026-12-29)
+
+First live playtest of the unsealed rules: VII and IX won at par,
+rank S, first attempt; VIII, X, XI and XII beat the playtester in
+three attempts each — balance dead-ends compounded by anchor/ghost
+misreads. Fixes: a brass anchor dot marks the ghost's first cell,
+the held waybill's shape turns with the parcel, the turn key reads
+lowercase r everywhere (Shift+R sorts anew), and the bell gives
+two more moves on the combined rounds X–XII for a recovery line
+(random-bot wins unchanged: 0/300, 3/300, 0/300).
+
 ## v0.4.0 — M4 the rules unseal (2026-12-29)
 
 Delivery order binds on VII, rain on VIII, the dog on IX, combined
