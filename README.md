@@ -43,7 +43,7 @@ walk, and never let the heavy post sit on the fragile.
 - **Shift+R** (or Backspace) empties the satchel and sorts anew.
   **P** pauses, **M** mutes, **Esc** returns to the waybills.
 
-## Rounds (v0.5.0)
+## Rounds (v1.0.0)
 
 | Round | Name | Satchel | Parcels | Par | Bell |
 |-------|------|---------|---------|-----|------|

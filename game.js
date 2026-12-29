@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.5.0 — dawn village packing puzzle.
+// The Postman's Satchel v1.0.0 — dawn village packing puzzle.
 // M5 PEAK pass: authored materials, layered village, compact HUD
 // clear of the beam, wedged-rim tell, pack squash. Allowance 2 on
 // X-XII ships here (M4 gate note).
@@ -8,7 +8,7 @@ import {
   VERSION, ROUNDS, SYSTEMS, SHAPES, rotations, cellsAt, newRun,
   applyAction, balance, packedCount, occupancy, crushConflict,
   deliveryConflict, isWedged,
-} from './physics.js?v=0.5.0';
+} from './physics.js?v=1.0.0';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');

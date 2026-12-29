@@ -1,10 +1,10 @@
-// The Postman's Satchel v0.5.0 — pure packing sim + solver.
+// The Postman's Satchel v1.0.0 — pure packing sim + solver.
 // No DOM, no randomness: the satchel, balance, crush rule and
 // ranks are deterministic; rounds are solver-certified. M4
 // unseals the depth systems: delivery order (VII), rain on the
 // rim (VIII), the village dog (IX), combined X-XII.
 
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 
 export const SHAPES = {
   letter: [[0, 0]],
