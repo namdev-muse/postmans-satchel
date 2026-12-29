@@ -1,5 +1,14 @@
 # Devlog — The Postman's Satchel
 
+## v1.0.0 — release (2026-12-29)
+
+Twelve dawn-village rounds, solver-certified under their binding
+rules: pack every parcel, balance the beam, never crush the fragile
+post — then mind the delivery order, the rain on the rim and the
+village dog as they unseal and combine. Release-only bump from the
+playtested v0.5.0 build (scorecard avg 2.5, none below 2; rounds
+X–XII live playtested GO); no gameplay, feel or UI changes.
+
 ## v0.5.0 — PEAK graphics + menu max-out (2026-12-29)
 
 - Materials: procedural leather grain + worn shading on the satchel,
