@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.3.0 — tail check: shipped files,
+// The Postman's Satchel v0.4.0 — tail check: shipped files,
 // version strings, identity hygiene.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,33 +17,37 @@ for (const f of ['index.html', 'style.css', 'game.js', 'physics.js', 'README.md'
   check(`ships ${f}`, fs.existsSync(path.join(ROOT, f)));
 }
 const pkg = JSON.parse(read('package.json'));
-check('package version 0.3.0', pkg.version === '0.3.0', pkg.version);
+check('package version 0.4.0', pkg.version === '0.4.0', pkg.version);
 check('package name postmans-satchel', pkg.name === 'postmans-satchel');
 const index = read('index.html');
-check('style cache-bust 0.3.0', index.includes('style.css?v=0.3.0'));
-check('game cache-bust 0.3.0', index.includes('game.js?v=0.3.0'));
+check('style cache-bust 0.4.0', index.includes('style.css?v=0.4.0'));
+check('game cache-bust 0.4.0', index.includes('game.js?v=0.4.0'));
 check('title present', index.includes("The Postman's Satchel"));
 check('settings wired in markup',
   index.includes('set-shake') && index.includes('set-flash') &&
   index.includes('set-volume'));
 check('sorting table shipped', index.includes('id="table"') && index.includes('id="cards"'));
 const game = read('game.js');
-check('game.js header version 0.3.0', game.includes("Postman's Satchel v0.3.0"));
-check('physics import cache-bust 0.3.0', game.includes('physics.js?v=0.3.0'));
+check('game.js header version 0.4.0', game.includes("Postman's Satchel v0.4.0"));
+check('physics import cache-bust 0.4.0', game.includes('physics.js?v=0.4.0'));
 check('test hook window.__satchel', game.includes('window.__satchel'));
 check('DPR capped at 1.75', game.includes('Math.min(window.devicePixelRatio || 1, 1.75)'));
 check('deep links supported', game.includes("params.get('level')") &&
   game.includes("params.get('unlock')"));
 check('no neon identity', !/neon/i.test(game) && !/neon/i.test(index));
 const physics = read('physics.js');
-check('physics header version 0.3.0', physics.includes("Postman's Satchel v0.3.0"));
-check('physics VERSION 0.3.0', physics.includes("VERSION = '0.3.0'"));
+check('physics header version 0.4.0', physics.includes("Postman's Satchel v0.4.0"));
+check('physics VERSION 0.4.0', physics.includes("VERSION = '0.4.0'"));
 check('sim has no DOM', !physics.includes('document.') && !physics.includes('window.'));
 check('sim has no Math.random', !physics.includes('Math.random'));
 check('depth systems seeded in sim',
   physics.includes('buriedStop') && physics.includes('rainSlipCandidates') &&
   physics.includes('delivery') && physics.includes('rain') && physics.includes('dog'));
-check('systems sealed at M3', (physics.match(/: false/g) || []).length >= 3);
+check('systems unsealed at M4',
+  physics.includes('RULES(true, true, true)') &&
+  physics.includes('deliveryConflict') && physics.includes('dogNudge'));
+check('game announces system events',
+  game.includes('announceEvents') && game.includes('noses in'));
 const readme = read('README.md');
 check('README play link',
   readme.includes('https://namdev-muse.github.io/postmans-satchel/'));

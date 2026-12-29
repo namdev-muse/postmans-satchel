@@ -1,4 +1,4 @@
-// The Postman's Satchel v0.3.0 — bot harness: solver line wins at
+// The Postman's Satchel v0.4.0 — bot harness: solver line wins at
 // par; random, no-input and first-fit-greedy bots fail late rounds.
 import {
   ROUNDS, newRun, applyAction, solve, rotations, balance,
@@ -17,8 +17,10 @@ function rng(seed) {
 for (const round of ROUNDS) {
   const sol = solve(round);
   const run = newRun(round);
-  sol.placements.forEach((pl, id) =>
-    applyAction(run, { type: 'place', id, rot: pl.rot, x: pl.x, y: pl.y }));
+  for (const id of sol.order) {
+    const pl = sol.placements[id];
+    applyAction(run, { type: 'place', id, rot: pl.rot, x: pl.x, y: pl.y });
+  }
   check(`round ${round.n} solver bot wins par ${round.par} rank S`,
     run.status === 'won' && run.moves === round.par && run.rank === 'S',
     `${run.status} ${run.moves} ${run.rank}`);

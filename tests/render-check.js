@@ -1,10 +1,11 @@
-// The Postman's Satchel v0.3.0 — headless render check: waybill
+// The Postman's Satchel v0.4.0 — headless render check: waybill
 // menu, round play, named denial, solver-line win via real clicks,
-// pause, settings, deep links, size-sweep screenshots.
+// pause, settings, deep links, unsealed systems (delivery chip,
+// rain slip, dog countdown + nudge), size-sweep screenshots.
 import { launchGame, makeChecker } from './browser-harness.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROUNDS, solve, cellsAt } from '../physics.js';
+import { ROUNDS, solve, cellsAt, rotations } from '../physics.js';
 
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs/screenshots');
 const { check, summary } = makeChecker('render-check');
@@ -16,18 +17,44 @@ async function shot(name) {
   check(`screenshot ${name} captured`, ok);
 }
 
+// Pack the first `count` parcels of a round's certified solver
+// order with real card + pocket clicks (anchor = first cell).
+async function packSolverOrder(roundIdx, count) {
+  const round = ROUNDS[roundIdx];
+  const sol = solve(round);
+  const L = await page.evaluate(() => window.__satchel.layout());
+  for (const id of sol.order.slice(0, count)) {
+    const pl = sol.placements[id];
+    await page.locator('#cards .waybill').nth(id).click();
+    await page.waitForTimeout(110);
+    const presses = rotations(round.parcels[id].shape)
+      .findIndex((r) => r.rot === pl.rot);
+    for (let i = 0; i < presses; i++) {
+      await page.keyboard.press('r');
+      await page.waitForTimeout(70);
+    }
+    const first = cellsAt(round.parcels[id], pl.rot, pl.x, pl.y)[0];
+    await page.mouse.click(
+      L.ox + (first[0] + 0.5) * L.cell, L.oy + (first[1] + 0.5) * L.cell);
+    await page.waitForTimeout(200);
+  }
+}
+
 try {
   await game.goto();
   let s = await state();
-  check('hook reports version 0.3.0',
-    await page.evaluate(() => window.__satchel.version) === '0.3.0');
+  check('hook reports version 0.4.0',
+    await page.evaluate(() => window.__satchel.version) === '0.4.0');
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('#menu-board h1').isVisible());
   check('twelve waybill cards', await page.locator('#menu-cards .round-card').count() === 12);
-  check('all twelve rounds open at M3',
+  check('all twelve rounds open at M4',
     await page.locator('#menu-cards .round-card:disabled').count() === 0);
-  check('three sealed system chips on menu',
+  check('three system chips on menu',
     await page.locator('#menu-chips .chip').count() === 3);
+  check('menu chips name the unsealing rounds',
+    /from round VII/.test(await page.locator('#menu-chips').textContent()) &&
+    /from round IX/.test(await page.locator('#menu-chips').textContent()));
   check('settings toggles present',
     await page.locator('#set-shake').count() === 1 &&
     await page.locator('#set-flash').count() === 1 &&
@@ -128,24 +155,58 @@ try {
   s = await state();
   check('deep link round XII', s.screen === 'play' && s.level === 12 && s.total === 10,
     JSON.stringify(s));
-  const L12 = await page.evaluate(() => window.__satchel.layout());
-  const sol12 = solve(ROUNDS[11]).placements;
-  for (let id = 0; id < 6; id++) {
-    const pl = sol12[id];
-    await page.locator('#cards .waybill').nth(id).click();
-    await page.waitForTimeout(110);
-    for (let i = 0; i < pl.rot; i++) {
-      await page.keyboard.press('r');
-      await page.waitForTimeout(70);
-    }
-    const first = cellsAt(ROUNDS[11].parcels[id], pl.rot, pl.x, pl.y)[0];
-    await page.mouse.click(
-      L12.ox + (first[0] + 0.5) * L12.cell, L12.oy + (first[1] + 0.5) * L12.cell);
-    await page.waitForTimeout(200);
-  }
+  check('round XII all three systems live',
+    await page.locator('#hud-chips .chip.live').count() === 3);
+  await packSolverOrder(11, 6);
   s = await state();
   check('round XII half packed by real clicks', s.packed === 6, JSON.stringify(s));
   await shot('round12-mid-1280x720.png');
+
+  // M4: delivery binds on VII, rain slips on VIII, dog counts on IX
+  await game.goto('?level=7&unlock=1');
+  await page.waitForTimeout(400);
+  s = await state();
+  check('round VII delivery rule live',
+    s.rules.delivery && !s.rules.rain && !s.rules.dog, JSON.stringify(s.rules));
+  check('round VII one live chip',
+    await page.locator('#hud-chips .chip.live').count() === 1);
+  check('round VII hint teaches delivery order',
+    /first stop rides on top/.test(await page.locator('#hint').textContent()));
+  await shot('round7-1280x720.png');
+
+  await game.goto('?level=8&unlock=1');
+  await page.waitForTimeout(400);
+  s = await state();
+  check('round VIII rain rule live', s.rules.rain && !s.rules.dog,
+    JSON.stringify(s.rules));
+  // sheet music (letter, id 9) unwedged on the wet rim: rain slips it
+  const L8 = await page.evaluate(() => window.__satchel.layout());
+  await page.locator('#cards .waybill').nth(9).click();
+  await page.waitForTimeout(120);
+  await page.mouse.click(L8.ox + 2.5 * L8.cell, L8.oy + 0.5 * L8.cell);
+  await page.waitForTimeout(300);
+  s = await state();
+  check('rain slip event fired', s.events.some((e) => e.kind === 'rain' && e.moved),
+    JSON.stringify(s.events));
+  check('rain slip named in toast',
+    /rain takes it/.test(await page.locator('#toast').textContent()));
+  await shot('round8-rain-1280x720.png');
+
+  await game.goto('?level=9&unlock=1');
+  await page.waitForTimeout(400);
+  s = await state();
+  check('round IX dog rule live', s.rules.dog && !s.rules.rain,
+    JSON.stringify(s.rules));
+  check('dog paw countdown chip shows four',
+    /noses in 4/.test(await page.locator('#hud-chips').textContent()));
+  await packSolverOrder(8, 4); // fourth move: the dog acts, named either way
+  s = await state();
+  check('dog event on the fourth move',
+    s.moves === 4 && s.events.some((e) => e.kind === 'dog'),
+    JSON.stringify(s));
+  check('dog named in toast',
+    /dog/.test(await page.locator('#toast').textContent()));
+  await shot('round9-dog-1280x720.png');
 
   // fail state: pack and lift the same parcel until the bell rings
   await game.goto('?level=12&unlock=1');
